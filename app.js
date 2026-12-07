@@ -6,7 +6,7 @@
 /** Constantes de règles D&D 5e (2014) : caractéristiques, compétences, classes de base, tables.
  * Données mécaniques et résumés originaux. Voir ATTRIBUTIONS.md pour les sources et licences.
  */
-const APP_VERSION = "2.0.0-candidate-21";
+const APP_VERSION = "2.0.0-candidate-22";
 const SCHEMA_VERSION = 2;
 const ABILITIES = {
   str: { name: "Force", short: "FOR", help: "Attaques de mêlée, Athlétisme, charge portée." },
@@ -5447,7 +5447,33 @@ const UI_FR = Object.freeze({
   "storage.persistence.denied": "Le navigateur n’a pas accordé la protection contre l’effacement automatique.",
   "storage.persistence.granted": "La protection contre l’effacement automatique est accordée.",
   "storage.persistence.help": "Le navigateur décide de cette protection. Effacer les données du site peut toujours supprimer les fiches : conserve des exports JSON.",
-  "storage.persistence.retry": "Réessayer"
+  "storage.persistence.retry": "Réessayer",
+  "onlineBackup.title": "Sauvegarde en ligne",
+  "onlineBackup.off": "Sauvegarde automatique désactivée. Le code reste utilisable.",
+  "onlineBackup.offline": "Hors ligne. La copie reprendra au retour de la connexion.",
+  "onlineBackup.error": "Copie non confirmée. Vérifie les fiches signalées à récupérer, s’il y en a. Nouvel essai automatique après 10 minutes ; conserve aussi un export JSON.",
+  "onlineBackup.unavailable": "Sauvegarde en ligne indisponible sur cet appareil. Exporte tes fiches en JSON.",
+  "onlineBackup.pending": "Copie en attente de confirmation.",
+  "onlineBackup.saved": "Dernière copie vérifiée.",
+  "onlineBackup.empty": "La première copie sera envoyée après l’enregistrement d’une fiche.",
+  "onlineBackup.lastSaved": "Dernière copie vérifiée : {date}.",
+  "onlineBackup.help": "Copie chiffrée des fiches et portraits personnels sur POC (poc.failover.pw), sans les photos du journal. Actualisation toutes les 10 minutes si les fiches changent et que l’application est visible. Conserve ton code de secours hors de ton téléphone, dans un endroit privé.",
+  "onlineBackup.firstSuccess": "Première copie en ligne vérifiée. Garde ton code de secours hors de ce navigateur pour pouvoir la récupérer.",
+  "onlineBackup.code": "Code de secours",
+  "onlineBackup.keepCode": "Conserve ce code hors de ce navigateur, dans un endroit privé. Il permet de déchiffrer et récupérer tes fiches. Sans ce code, une copie en ligne ne peut pas être récupérée.",
+  "onlineBackup.downloadCode": "Télécharger le code",
+  "onlineBackup.noCode": "Aucun code disponible. Attends la première copie vérifiée et conserve un export JSON.",
+  "onlineBackup.restore": "Récupérer avec un code",
+  "onlineBackup.restoreHelp": "Colle ton code de secours pour consulter la copie en ligne. Tu pourras vérifier les fiches avant confirmation, même si la sauvegarde automatique est désactivée.",
+  "onlineBackup.restoreError": "Copie inaccessible ou code invalide. Vérifie le code complet et ta connexion, puis réessaie. Aucune fiche locale n’a été modifiée.",
+  "onlineBackup.fetch": "Consulter la copie",
+  "onlineBackup.reviewImport": "Préparer l’import",
+  "onlineBackup.latest": "Dernière copie",
+  "onlineBackup.previous": "Copie précédente",
+  "onlineBackup.previewDate": "Copie du {date}.",
+  "onlineBackup.lightCopy": "Les photos du journal ne sont pas incluses. Les fiches déjà présentes seront conservées par défaut, avec un import en copie distincte.",
+  "onlineBackup.replaceWarning": "Remplacer cette fiche supprime ses photos locales du journal, absentes de la copie en ligne. Choisis « Garder les deux » pour conserver l’original avec ses photos.",
+  "onlineBackup.localSave": "Les fiches sont enregistrées dans ce navigateur."
 });
 
 
@@ -10532,7 +10558,33 @@ const UI_EN = Object.freeze({
   "storage.persistence.denied": "The browser did not grant protection against automatic eviction.",
   "storage.persistence.granted": "Protection against automatic eviction has been granted.",
   "storage.persistence.help": "The browser decides whether to grant this protection. Clearing site data can still delete your sheets: keep JSON exports.",
-  "storage.persistence.retry": "Try again"
+  "storage.persistence.retry": "Try again",
+  "onlineBackup.title": "Online backup",
+  "onlineBackup.off": "Automatic backup is off. Your recovery code still works.",
+  "onlineBackup.offline": "Offline. Backup resumes when your connection returns.",
+  "onlineBackup.error": "Backup not confirmed. Check any sheets flagged for recovery. Another attempt will run after 10 minutes; keep a JSON export too.",
+  "onlineBackup.unavailable": "Online backup is unavailable on this device. Export your sheets as JSON.",
+  "onlineBackup.pending": "Backup awaiting confirmation.",
+  "onlineBackup.saved": "Latest backup verified.",
+  "onlineBackup.empty": "The first backup will be sent after you save a character.",
+  "onlineBackup.lastSaved": "Last verified backup: {date}.",
+  "onlineBackup.help": "Encrypted backup of your sheets and custom portraits on POC (poc.failover.pw), without journal photos. Updates every 10 minutes when sheets change and the app is visible. Keep your recovery code outside your phone in a private place.",
+  "onlineBackup.firstSuccess": "First online backup verified. Keep your recovery code outside this browser so you can retrieve it.",
+  "onlineBackup.code": "Recovery code",
+  "onlineBackup.keepCode": "Keep this code outside this browser in a private place. It can decrypt and recover your sheets. Without it, an online backup cannot be recovered.",
+  "onlineBackup.downloadCode": "Download code",
+  "onlineBackup.noCode": "No code available. Wait for the first verified backup and keep a JSON export.",
+  "onlineBackup.restore": "Recover with a code",
+  "onlineBackup.restoreHelp": "Paste your recovery code to inspect the online backup. You can review the sheets before confirming, even when automatic backup is off.",
+  "onlineBackup.restoreError": "Backup unavailable or invalid code. Check the complete code and your connection, then try again. Your local sheets have not changed.",
+  "onlineBackup.fetch": "Inspect backup",
+  "onlineBackup.reviewImport": "Prepare import",
+  "onlineBackup.latest": "Latest backup",
+  "onlineBackup.previous": "Previous backup",
+  "onlineBackup.previewDate": "Backup from {date}.",
+  "onlineBackup.lightCopy": "Journal photos are not included. Existing sheets will be kept by default, importing separate copies.",
+  "onlineBackup.replaceWarning": "Replacing this sheet removes its local journal photos, which are missing from the online backup. Choose “Keep both” to preserve the original and its photos.",
+  "onlineBackup.localSave": "Characters are saved in this browser."
 });
 
 
@@ -50761,6 +50813,7 @@ class LocalStore {
     this.persistence = "unknown";
     this.persistenceAttempt = null;
     this.persistenceRequest = null;
+    this.persistenceGestureRequired = false;
   }
   async open() {
     try {
@@ -50788,7 +50841,7 @@ class LocalStore {
     await this.readPersistence();
     return this.read();
   }
-  /** Lecture seule au démarrage : persisted() décrit la protection actuelle, sans demander d’autorisation. */
+  /** Relit la protection et son marqueur sans retarder les fiches par une demande de permission. */
   async readPersistence() {
     try {
       if (this.mode === "indexeddb") {
@@ -50801,6 +50854,7 @@ class LocalStore {
         this.persistenceAttempt = JSON.parse(localStorage.getItem(`${STORAGE_KEY}-persistence`) || "null");
       }
     } catch { /* Une métadonnée illisible ne bloque jamais les fiches. */ }
+    this.persistenceGestureRequired = this.persistenceAttempt?.result === "activation-required";
     const storage = globalThis.navigator?.storage;
     if (this.mode === "memory" || typeof storage?.persist !== "function") this.persistence = "unavailable";
     else if (typeof storage.persisted === "function") {
@@ -50822,24 +50876,28 @@ class LocalStore {
       }
     } catch { /* La sauvegarde des fiches reste indépendante. */ }
   }
-  /** Appeler directement depuis un geste confirmé : aucun await ne précède persist(). */
+  /** Aucun await avant persist() : utilisable au démarrage et depuis un geste de secours. */
   requestPersistence({ automatic = false } = {}) {
     if (this.persistenceRequest) return this.persistenceRequest;
     if (automatic && !this.persistenceAttempt) {
       try { this.persistenceAttempt = JSON.parse(localStorage.getItem(`${STORAGE_KEY}-persistence`) || "null"); } catch { /* Le marqueur IndexedDB chargé au démarrage suffit sinon. */ }
     }
     if (this.readOnly || this.persistence === "unavailable" || this.persistence === "granted" || (automatic && this.persistenceAttempt)) return Promise.resolve(this.persistence);
+    this.persistenceGestureRequired = false;
     this.rememberPersistenceAttempt("requested");
     let request;
     try { request = globalThis.navigator.storage.persist(); }
-    catch { request = Promise.reject(new Error("Persistence unavailable")); }
+    catch (error) { request = Promise.reject(error); }
     this.persistenceRequest = Promise.resolve(request).then((granted) => {
       this.persistence = granted ? "granted" : "denied";
       this.rememberPersistenceAttempt(this.persistence);
       return this.persistence;
-    }, () => {
+    }, (error) => {
       this.persistence = "unknown";
-      this.rememberPersistenceAttempt("unknown");
+      // Un refus ordinaire ne justifie aucun nouvel essai. Seule une exception explicite
+      // sur le geste autorise le secours au premier geste réel (Luca, 7 décembre 2026).
+      this.persistenceGestureRequired = automatic && /user (?:activation|gesture)|transient activation|activation (?:is )?required|requires? (?:a )?(?:user )?(?:activation|gesture)/i.test(error?.message || "");
+      this.rememberPersistenceAttempt(this.persistenceGestureRequired ? "activation-required" : "unknown");
       return this.persistence;
     }).finally(() => { this.persistenceRequest = null; });
     return this.persistenceRequest;
@@ -50949,6 +51007,265 @@ class LocalStore {
       tx.onerror = tx.onabort = () => reject(tx.error || new Error(uiText("Échec de la sauvegarde.")));
     });
   }
+}
+
+
+// Module : poc-backup
+// Le formulaire POC attribue l’identifiant. Seul l’emplacement vide s’ouvre en iframe.
+// Les fiches chiffrées sont ensuite écrites et relues comme des données inertes.
+const POC_BACKUP_ORIGIN = "https://poc.failover.pw";
+const POC_BACKUP_CLIENT = "https://mydndhero.github.io";
+const POC_BACKUP_TAG = '<script type="application/json" id="compagnon-secours">';
+const POC_BACKUP_ID = /^[a-f0-9]{8}$/;
+const POC_BACKUP_TIMEOUT = 30_000;
+
+function pocBackupPage(envelope) {
+  return "<!doctype html><meta charset=utf-8><title>Compagnon</title>" + POC_BACKUP_TAG + JSON.stringify(envelope) + "</script>";
+}
+function pocBackupUrl(id) {
+  if (typeof id !== "string" || !POC_BACKUP_ID.test(id)) throw new Error("Invalid POC backup ID");
+  return POC_BACKUP_ORIGIN + "/" + id;
+}
+function pocBackupHeaders(policy) {
+  return ["Access-Control-Allow-Origin: " + POC_BACKUP_CLIENT, "Cache-Control: no-store",
+    "Referrer-Policy: no-referrer", "X-Content-Type-Options: nosniff", "Content-Security-Policy: " + policy].join("\n");
+}
+function pocBackupEnvelope(value) {
+  if (value?.version !== 1 || value.algorithm !== "AES-GCM" || typeof value.iv !== "string" || !/^[\w-]{16}$/.test(value.iv) ||
+      typeof value.ciphertext !== "string" || !/^[\w-]+$/.test(value.ciphertext)) throw new Error("Invalid encrypted POC backup");
+  return { version: 1, algorithm: "AES-GCM", iv: value.iv, ciphertext: value.ciphertext };
+}
+function allocatePocBackup() {
+  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, "0")).join("");
+  const frame = document.createElement("iframe"), form = document.createElement("form");
+  frame.hidden = true;
+  frame.name = "compagnon-secours-" + nonce;
+  frame.setAttribute("sandbox", "allow-scripts allow-same-origin");
+  form.hidden = true;
+  form.method = "post";
+  form.action = POC_BACKUP_ORIGIN + "/save";
+  form.target = frame.name;
+  const receipt = `parent.postMessage({type:"compagnon-slot",nonce:"${nonce}",path:location.pathname},"${POC_BACKUP_CLIENT}")`;
+  const html = pocBackupPage(null) + `<script nonce="${nonce}">${receipt}</script>`;
+  const policy = `default-src 'none'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; frame-ancestors ${POC_BACKUP_CLIENT}; base-uri 'none'; form-action 'none'`;
+  for (const [name, value] of Object.entries({ html, headers: pocBackupHeaders(policy) })) {
+    const field = document.createElement("textarea");
+    field.name = name;
+    field.value = value;
+    form.append(field);
+  }
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => { cleanup(); reject(new Error("POC allocation timed out")); }, POC_BACKUP_TIMEOUT);
+    function cleanup() {
+      clearTimeout(timeout);
+      window.removeEventListener("message", receive);
+      form.remove();
+      frame.remove();
+    }
+    function receive(event) {
+      if (event.origin !== POC_BACKUP_ORIGIN || event.source !== frame.contentWindow || event.data?.type !== "compagnon-slot" || event.data.nonce !== nonce) return;
+      const match = /^\/([a-f0-9]{8})\/?$/.exec(event.data.path);
+      if (match) { cleanup(); resolve(match[1]); }
+    }
+    window.addEventListener("message", receive);
+    try { document.body.append(frame, form); form.submit(); }
+    catch (error) { cleanup(); reject(error); }
+  });
+}
+async function pocBackupRequest(url, options, readBody = false) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), POC_BACKUP_TIMEOUT);
+  try {
+    const response = await fetch(url, { ...options, signal: controller.signal, credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer" });
+    if (readBody) {
+      if (!response.ok) throw new Error("POC backup unavailable");
+      return await response.text();
+    }
+  } finally { clearTimeout(timeout); }
+}
+function createPocBackupTransport() {
+  return {
+    allocate: allocatePocBackup,
+    async read(id) {
+      // POC ajoute un lien d’édition au document. Seule la balise de données est lue, sans exécuter le HTML.
+      const body = await pocBackupRequest(pocBackupUrl(id), { mode: "cors", redirect: "error" }, true);
+      const start = body.indexOf(POC_BACKUP_TAG), end = body.indexOf("</script>", start + POC_BACKUP_TAG.length);
+      if (start < 0 || end < 0) throw new Error("Missing POC backup data");
+      const envelope = JSON.parse(body.slice(start + POC_BACKUP_TAG.length, end));
+      return envelope === null ? null : pocBackupEnvelope(envelope);
+    },
+    async write(id, envelope) {
+      const fields = new URLSearchParams({ html: pocBackupPage(pocBackupEnvelope(envelope)), headers: pocBackupHeaders("default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'") });
+      // POC répond au POST par une redirection opaque. Le moteur confirme chaque envoi par une relecture authentifiée avec la clé locale.
+      await pocBackupRequest(pocBackupUrl(id) + "/save", { method: "POST", mode: "no-cors", redirect: "follow", body: fields });
+    },
+  };
+}
+
+
+// Module : online-backup
+// L'enveloppe distante ne contient que des octets chiffrés. La clé reste sur l'appareil.
+const ONLINE_BACKUP_STORAGE = "compagnon-online-backup-v1";
+const ONLINE_BACKUP_DELAY = 10 * 60 * 1000;
+const onlineBackupClone = (value) => JSON.parse(JSON.stringify(value));
+function onlineBackupStable(value) {
+  if (Array.isArray(value)) return `[${value.map(onlineBackupStable).join(",")}]`;
+  if (value && typeof value === "object") return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${onlineBackupStable(value[key])}`).join(",")}}`;
+  return JSON.stringify(value);
+}
+function onlineBackupEncode(bytes) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function onlineBackupDecode(value) {
+  if (typeof value !== "string" || !/^[A-Za-z0-9_-]+$/.test(value)) throw new Error("Code de secours invalide.");
+  return Uint8Array.from(atob(value.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+}
+function projectOnlineBackup(characters, { includeCustomPortrait = false } = {}) {
+  if (!Array.isArray(characters)) throw new Error("Liste de fiches invalide.");
+  return characters.map((character) => {
+    if (!character || typeof character !== "object" || Array.isArray(character)) throw new Error("Fiche de secours invalide.");
+    // Retirer les images AVANT toute sérialisation : une fiche peut porter 12 Mio de photos.
+    const result = { ...character };
+    if (Array.isArray(character.journalEntries)) result.journalEntries = character.journalEntries.map((entry) => {
+      const page = { ...entry };
+      delete page.image;
+      if (entry.image && !page.body?.trim()) page.body = "Photo absente de la sauvegarde en ligne.";
+      return page;
+    });
+    if (character.portrait?.kind === "preset") result.portrait = { kind: "preset", id: character.portrait.id };
+    else if (character.portrait?.kind === "custom" && !includeCustomPortrait) result.portrait = { kind: "none" };
+    return onlineBackupClone(result);
+  });
+}
+/** allocate() réserve un emplacement vide, sans donnée de joueur ; son ID est persisté avant write.
+ * write(id,envelope) remplace uniquement le JSON inerte ; read(id) le relit sans cache.
+ * getState lit la sauvegarde locale courante sous verrou, plutôt qu'un cache d'onglet.
+ * Aucune tâche ni minuterie n'est démarrée ici : l'interface appelle sync à l'ouverture,
+ * après une sauvegarde locale et périodiquement tant que l'application est ouverte.
+ */
+function createOnlineBackup({ transport, getState, storage = globalThis.localStorage, locks = globalThis.navigator?.locks, crypto = globalThis.crypto, now = Date.now, includeCustomPortrait = false } = {}) {
+  function readMeta() {
+    const raw = storage.getItem(ONLINE_BACKUP_STORAGE);
+    if (raw === null) return { version: 1, enabled: true };
+    let meta;
+    try { meta = JSON.parse(raw); } catch { throw new Error("Réglages de secours illisibles."); }
+    if (meta?.version !== 1 || typeof meta.enabled !== "boolean" || (meta.key && onlineBackupDecode(meta.key).length !== 32) || (meta.id && typeof meta.id !== "string") || (meta.id && !meta.key) || (meta.pending && (!meta.key || !meta.pending.envelopeHash))) throw new Error("Réglages de secours invalides.");
+    if ((meta.id && !meta.pending && !meta.envelopeHash) ||
+      (meta.envelopeHash && (!meta.id || !meta.key || !meta.fingerprint || !meta.savedAt)) ||
+      (meta.attemptAt !== undefined && !Number.isFinite(meta.attemptAt)) ||
+      (meta.revision !== undefined && !Number.isFinite(meta.revision)) ||
+      (meta.pending && (typeof meta.pending.savedAt !== "string" || typeof meta.pending.fingerprint !== "string"))) throw new Error("Réglages de secours incomplets.");
+    return meta;
+  }
+  function saveMeta(meta) {
+    const raw = JSON.stringify(meta);
+    storage.setItem(ONLINE_BACKUP_STORAGE, raw);
+    if (storage.getItem(ONLINE_BACKUP_STORAGE) !== raw) throw new Error("Les réglages de secours n’ont pas été conservés.");
+  }
+  async function locked(action) {
+    if (!locks?.request) throw new Error("La sauvegarde de secours nécessite un verrou de navigateur disponible.");
+    return locks.request(ONLINE_BACKUP_STORAGE, { mode: "exclusive" }, action);
+  }
+  function requireCrypto() {
+    if (!crypto?.subtle || !crypto?.getRandomValues) throw new Error("Le chiffrement de secours est indisponible.");
+  }
+  async function digest(value) {
+    return onlineBackupEncode(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(onlineBackupStable(value)))));
+  }
+  async function keyOf(encoded) { return crypto.subtle.importKey("raw", onlineBackupDecode(encoded), "AES-GCM", false, ["encrypt", "decrypt"]); }
+  async function encrypt(payload, encoded) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: new TextEncoder().encode("compagnon-backup-v1") }, await keyOf(encoded), new TextEncoder().encode(JSON.stringify(payload)));
+    return { version: 1, algorithm: "AES-GCM", iv: onlineBackupEncode(iv), ciphertext: onlineBackupEncode(new Uint8Array(ciphertext)) };
+  }
+  async function decrypt(envelope, encoded) {
+    if (envelope?.version !== 1 || envelope.algorithm !== "AES-GCM" || onlineBackupDecode(envelope.iv).length !== 12) throw new Error("Copie de secours invalide.");
+    const bytes = await crypto.subtle.decrypt({ name: "AES-GCM", iv: onlineBackupDecode(envelope.iv), additionalData: new TextEncoder().encode("compagnon-backup-v1") }, await keyOf(encoded), onlineBackupDecode(envelope.ciphertext));
+    const payload = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    if (payload?.version !== 1 || typeof payload.savedAt !== "string" || !Number.isFinite(Date.parse(payload.savedAt)) || !Array.isArray(payload.characters) || !payload.characters.length || payload.fingerprint !== await digest(payload.characters)) throw new Error("Contenu de secours invalide.");
+    return payload;
+  }
+  async function sync() {
+    return locked(async () => {
+      const meta = readMeta();
+      if (!meta.enabled) return { state: "disabled" };
+      const time = now();
+      if (meta.attemptAt !== undefined && time - meta.attemptAt < ONLINE_BACKUP_DELAY) return { state: "waiting", nextAt: meta.attemptAt + ONLINE_BACKUP_DELAY };
+      requireCrypto();
+      const state = await getState();
+      const characters = projectOnlineBackup(state.characters, { includeCustomPortrait });
+      if (!characters.length) return { state: "empty" };
+      if (Number.isFinite(meta.revision) && Number.isFinite(state.revision) && state.revision < meta.revision) throw new Error("Cette fiche locale est antérieure à la dernière copie. Recharge l’application.");
+      const fingerprint = await digest(characters);
+      if (!meta.pending && meta.fingerprint === fingerprint) return { state: "unchanged", savedAt: meta.savedAt };
+      // Cadencer aussi les lectures qui échouent, avant le premier accès réseau.
+      meta.attemptAt = time;
+      if (!meta.key) meta.key = onlineBackupEncode(crypto.getRandomValues(new Uint8Array(32)));
+      saveMeta(meta);
+      function confirm(pending) {
+        meta.envelopeHash = pending.envelopeHash;
+        meta.savedAt = pending.savedAt;
+        meta.fingerprint = pending.fingerprint;
+        meta.revision = pending.revision;
+        delete meta.pending;
+        saveMeta(meta);
+        return { state: "saved", savedAt: meta.savedAt };
+      }
+      let previous;
+      if (meta.id) {
+        const remote = await transport.read(meta.id), hash = await digest(remote);
+        // La réponse précédente a pu se perdre après l'écriture. Les deux empreintes
+        // suffisent à la reconnaître sans conserver le corps chiffré dans localStorage.
+        if (meta.pending?.envelopeHash === hash) {
+          const payload = await decrypt(remote, meta.key);
+          if (payload.fingerprint !== meta.pending.fingerprint || payload.savedAt !== meta.pending.savedAt) throw new Error("La copie envoyée n’a pas pu être confirmée.");
+          return confirm(meta.pending);
+        }
+        if (remote === null) {
+          if (meta.envelopeHash) throw new Error("La copie distante est absente. Aucun remplacement n’a été envoyé.");
+        } else {
+          if (hash !== meta.envelopeHash) throw new Error("La copie distante a changé. Aucun remplacement n’a été envoyé.");
+          const old = await decrypt(remote, meta.key);
+          previous = { savedAt: old.savedAt, characters: old.characters, fingerprint: old.fingerprint };
+        }
+      }
+      // Envoi absent : reconstruire avec la sauvegarde locale courante, même après
+      // fermeture de l'onglet. Seules de petites métadonnées sont persistées.
+      const savedAt = new Date(time).toISOString();
+      const envelope = await encrypt({ version: 1, savedAt, fingerprint, characters, ...(previous ? { previous } : {}) }, meta.key);
+      const pending = { envelopeHash: await digest(envelope), savedAt, fingerprint, revision: state.revision };
+      meta.pending = pending;
+      saveMeta(meta);
+      if (!meta.id) {
+        const id = await transport.allocate();
+        if (typeof id !== "string" || !id || id.length > 2048) throw new Error("Identifiant de secours invalide.");
+        meta.id = id;
+        saveMeta(meta);
+        if (await transport.read(meta.id) !== null) throw new Error("L’emplacement de secours attribué n’est pas vide.");
+      }
+      await transport.write(meta.id, envelope);
+      const verified = await transport.read(meta.id);
+      if (await digest(verified) !== pending.envelopeHash) throw new Error("La copie envoyée n’a pas pu être confirmée.");
+      await decrypt(verified, meta.key);
+      return confirm(pending);
+    });
+  }
+  return {
+    sync,
+    status() { const meta = readMeta(); return { enabled: meta.enabled, savedAt: meta.savedAt || null, pending: Boolean(meta.pending), available: Boolean(meta.id && meta.key), nextAt: meta.attemptAt === undefined ? null : meta.attemptAt + ONLINE_BACKUP_DELAY }; },
+    setEnabled(enabled) { return locked(() => { const meta = readMeta(); meta.enabled = Boolean(enabled); saveMeta(meta); return { enabled: meta.enabled }; }); },
+    recoveryCode() { const meta = readMeta(); if (!meta.id || !meta.key) throw new Error("Aucune copie de secours disponible."); return `CP1.${onlineBackupEncode(new TextEncoder().encode(meta.id))}.${meta.key}`; },
+    async restore(code) {
+      requireCrypto();
+      const parts = typeof code === "string" ? code.trim().split(".") : [];
+      if (parts.length !== 3 || parts[0] !== "CP1" || onlineBackupDecode(parts[2]).length !== 32) throw new Error("Code de secours invalide.");
+      const id = new TextDecoder("utf-8", { fatal: true }).decode(onlineBackupDecode(parts[1]));
+      if (!id || id.length > 2048) throw new Error("Code de secours invalide.");
+      return decrypt(await transport.read(id), parts[2]);
+    },
+  };
 }
 
 
@@ -56707,6 +57024,163 @@ function renderRestCreations(c, preview) {
 }
 
 
+// Module : app-online-backup
+// Pilotage de la copie chiffrée : aucune lecture des fiches pendant les gestes de jeu.
+const ONLINE_BACKUP_UI_INTERVAL = 10 * 60 * 1000;
+let onlineBackupClient = null, onlineBackupTimer = null, onlineBackupBusy = false;
+let onlineBackupDirty = true, onlineBackupGeneration = 0, onlineBackupStarted = false;
+let onlineBackupError = false, onlineBackupUnavailable = false, onlineBackupRestore = null;
+function onlineBackupAllowed() {
+  return !IS_ARTIFACT && location.protocol === "https:" && location.hostname === "mydndhero.github.io";
+}
+function onlineBackupRefresh() {
+  ui.onlineBackupVersion = (ui.onlineBackupVersion || 0) + 1;
+  if (ui.route === "settings" || ui.modal?.startsWith("online-backup-")) render();
+}
+function onlineBackupStatus() {
+  try { return onlineBackupClient?.status() || { enabled: false, savedAt: null, pending: false, available: false, nextAt: null }; }
+  catch { onlineBackupUnavailable = true; return { enabled: false, savedAt: null, pending: false, available: false, nextAt: null }; }
+}
+function scheduleOnlineBackup() {
+  clearTimeout(onlineBackupTimer);
+  if (!onlineBackupClient) return;
+  const status = onlineBackupStatus();
+  if (!status.enabled) return;
+  const remaining = status.nextAt ? status.nextAt - Date.now() : 0;
+  onlineBackupTimer = setTimeout(() => { void syncOnlineBackup({ checkLocalChanges: true }); }, remaining > 0 ? remaining : ONLINE_BACKUP_UI_INTERVAL);
+}
+async function syncOnlineBackup({ checkLocalChanges = false } = {}) {
+  if (!onlineBackupClient || onlineBackupBusy) return;
+  const status = onlineBackupStatus();
+  if (!status.enabled || document.hidden || !navigator.onLine || (!checkLocalChanges && !onlineBackupDirty && !status.pending)) { scheduleOnlineBackup(); return; }
+  if (status.nextAt && Date.now() < status.nextAt) { scheduleOnlineBackup(); return; }
+  onlineBackupBusy = true;
+  const generation = onlineBackupGeneration;
+  onlineBackupRefresh();
+  try {
+    const result = await onlineBackupClient.sync();
+    onlineBackupError = false;
+    if (["saved", "unchanged", "empty"].includes(result.state) && generation === onlineBackupGeneration) onlineBackupDirty = false;
+    if (result.state === "saved") {
+      let notified = false;
+      try { notified = localStorage.getItem("compagnon-online-backup-code-notified") === "yes"; } catch {}
+      if (!notified) {
+        try { localStorage.setItem("compagnon-online-backup-code-notified", "yes"); } catch {}
+        toast(uiText("onlineBackup.firstSuccess"), { label: uiText("onlineBackup.code"), action: "online-backup-code" }, true);
+      }
+    }
+  } catch { onlineBackupError = true; }
+  finally { onlineBackupBusy = false; onlineBackupRefresh(); scheduleOnlineBackup(); }
+}
+function noteOnlineBackupSaved() {
+  onlineBackupDirty = true;
+  onlineBackupGeneration++;
+  if (!onlineBackupClient || onlineBackupStarted || !appData.characters.length) return;
+  onlineBackupStarted = true;
+  void syncOnlineBackup();
+}
+function initOnlineBackup({ includeCustomPortrait = true } = {}) {
+  if (!onlineBackupAllowed()) return;
+  try {
+    onlineBackupClient = createOnlineBackup({ transport: createPocBackupTransport(), getState: async () => {
+      const state = await localStore.read();
+      // Un snapshot partiel ferait disparaître des fiches de la copie suivante.
+      if (state.recovery?.length) throw new Error("Une fiche locale doit être récupérée avant la sauvegarde en ligne.");
+      return { ...state, characters: state.characters.map((character) => validateImport(character)) };
+    }, includeCustomPortrait });
+    onlineBackupStatus();
+    onlineBackupStarted = appData.characters.length > 0;
+    if (onlineBackupStarted) void syncOnlineBackup();
+    else scheduleOnlineBackup();
+  } catch { onlineBackupUnavailable = true; }
+  window.addEventListener("online", () => { onlineBackupRefresh(); void syncOnlineBackup(); });
+  window.addEventListener("offline", onlineBackupRefresh);
+  window.addEventListener("storage", (event) => {
+    if (event.key !== "compagnon-online-backup-v1" && event.key !== null) return;
+    scheduleOnlineBackup();
+    onlineBackupRefresh();
+  });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) void syncOnlineBackup(); });
+  onlineBackupRefresh();
+}
+function renderOnlineBackupSettings() {
+  if (!onlineBackupAllowed()) return "";
+  const status = onlineBackupStatus();
+  const state = onlineBackupUnavailable ? "unavailable" : !status.enabled ? "off" : !navigator.onLine ? "offline" : onlineBackupError ? "error" : onlineBackupBusy || status.pending || (onlineBackupDirty && appData.characters.length) ? "pending" : status.savedAt ? "saved" : "empty";
+  return `<div class="settings-row" data-online-backup><div><strong>${uiText("onlineBackup.title")}</strong><p role="status" data-online-backup-state="${state}">${state === "saved" ? uiText("onlineBackup.lastSaved", { date: dateLabel(status.savedAt) }) : uiText(`onlineBackup.${state}`)}</p>${status.savedAt && state !== "saved" ? `<p>${uiText("onlineBackup.lastSaved", { date: dateLabel(status.savedAt) })}</p>` : ""}<p>${uiText("onlineBackup.help")}</p></div>${button(uiText(status.enabled ? "Activé" : "Désactivé"), "online-backup-toggle", `aria-pressed="${status.enabled}" ${onlineBackupBusy || onlineBackupUnavailable ? "disabled" : ""}`, "small-btn")}</div><div class="actions section-gap">${status.available ? button(uiText("onlineBackup.code"), "online-backup-code", "", "small-btn") : ""}${button(uiText("onlineBackup.restore"), "online-backup-restore", onlineBackupBusy || !onlineBackupClient ? "disabled" : "", "small-btn")}</div>`;
+}
+function renderOnlineBackupModals() {
+  if (ui.modal === "online-backup-code") {
+    let code = "";
+    try { code = onlineBackupClient.recoveryCode(); } catch { return modalShell(uiText("onlineBackup.code"), notice(uiText("onlineBackup.noCode"), "warning"), button(uiText("Fermer"), "close-modal")); }
+    return modalShell(uiText("onlineBackup.code"), `<p>${uiText("onlineBackup.keepCode")}</p><label for="online-backup-code">${uiText("onlineBackup.code")}</label><textarea id="online-backup-code" class="json-box" readonly rows="4">${esc(code)}</textarea>`, button(uiText("Fermer"), "close-modal") + button(uiText("onlineBackup.downloadCode"), "online-backup-download-code", "", "primary"));
+  }
+  if (ui.modal === "online-backup-restore") {
+    const selected = ui.onlineBackupSelection === "previous" ? onlineBackupRestore?.previous : onlineBackupRestore;
+    const preview = onlineBackupRestore ? `<div data-online-backup-preview><div class="actions">${button(uiText("onlineBackup.latest"), "online-backup-preview", `data-value="latest" aria-pressed="${ui.onlineBackupSelection !== "previous"}"`, "small-btn")}${onlineBackupRestore.previous ? button(uiText("onlineBackup.previous"), "online-backup-preview", `data-value="previous" aria-pressed="${ui.onlineBackupSelection === "previous"}"`, "small-btn") : ""}</div><p>${uiText("onlineBackup.previewDate", { date: dateLabel(selected.savedAt) })}</p>${selected.characters.map((character) => `<div class="summary-row"><span>${esc(character.name)}</span><strong>${esc(classSummary(character))}</strong></div>`).join("")}${notice(uiText("onlineBackup.lightCopy"), "warning")}</div>` : "";
+    return modalShell(uiText("onlineBackup.restore"), `<p>${uiText("onlineBackup.restoreHelp")}</p><label for="online-backup-recovery-code">${uiText("onlineBackup.code")}</label><textarea id="online-backup-recovery-code" class="json-box" rows="4" data-bind="ui.onlineBackupRecoveryCode" autocomplete="off" autocapitalize="off" spellcheck="false">${esc(ui.onlineBackupRecoveryCode || "")}</textarea>${ui.onlineBackupRestoreError ? notice(uiText("onlineBackup.restoreError"), "warning") : ""}${preview}`, button(uiText("Annuler"), "close-modal") + button(uiText("onlineBackup.fetch"), "online-backup-fetch", onlineBackupBusy ? "disabled" : "", "small-btn") + (selected ? button(uiText("onlineBackup.reviewImport"), "online-backup-import", onlineBackupBusy ? "disabled" : "", "primary") : ""));
+  }
+  return "";
+}
+function clearOnlineBackupRecovery() {
+  ui.onlineBackupRecoveryCode = "";
+  ui.onlineBackupLoadedCode = "";
+  onlineBackupRestore = null;
+}
+async function performOnlineBackup(action, el, c, data, d) {
+  if (!onlineBackupClient) return;
+  if (action === "online-backup-code") { openModal("online-backup-code"); return; }
+  if (action === "online-backup-download-code") {
+    try {
+      const blob = new Blob([onlineBackupClient.recoveryCode() + "\n"], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob), link = document.createElement("a");
+      link.href = url; link.download = "compagnon-code-secours.txt"; document.body.append(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } catch { toast(uiText("onlineBackup.noCode"), null, true); }
+    return;
+  }
+  if (onlineBackupBusy) return;
+  if (action === "online-backup-restore") {
+    clearOnlineBackupRecovery(); ui.onlineBackupRestoreError = false; ui.onlineBackupSelection = "latest";
+    openModal("online-backup-restore"); return;
+  }
+  if (action === "online-backup-preview") { ui.onlineBackupSelection = data.value === "previous" && onlineBackupRestore?.previous ? "previous" : "latest"; render(); return; }
+  if (action === "online-backup-import") {
+    const selected = ui.onlineBackupSelection === "previous" ? onlineBackupRestore?.previous : onlineBackupRestore;
+    if (!selected) return;
+    if (ui.onlineBackupRecoveryCode !== ui.onlineBackupLoadedCode) { onlineBackupRestore = null; ui.onlineBackupRestoreError = true; render(); return; }
+    onlineBackupBusy = true;
+    try { await prepareImport(selected.characters, { onlineBackup: true }); clearOnlineBackupRecovery(); }
+    catch { ui.onlineBackupRestoreError = true; }
+    finally { onlineBackupBusy = false; onlineBackupRefresh(); render(); }
+    return;
+  }
+  onlineBackupBusy = true;
+  onlineBackupRefresh();
+  try {
+    if (action === "online-backup-toggle") {
+      const enabled = !onlineBackupStatus().enabled;
+      await onlineBackupClient.setEnabled(enabled);
+      onlineBackupError = false;
+      clearTimeout(onlineBackupTimer);
+      if (enabled) onlineBackupDirty = true;
+    } else if (action === "online-backup-fetch") {
+      ui.onlineBackupRestoreError = false;
+      const code = ui.onlineBackupRecoveryCode || "";
+      const recovered = await onlineBackupClient.restore(code);
+      if (ui.modal !== "online-backup-restore" || ui.onlineBackupRecoveryCode !== code) return;
+      onlineBackupRestore = recovered;
+      ui.onlineBackupLoadedCode = code;
+      ui.onlineBackupSelection = "latest";
+    }
+  } catch {
+    if (action === "online-backup-fetch") { onlineBackupRestore = null; ui.onlineBackupRestoreError = true; }
+    else { onlineBackupError = true; toast(uiText("onlineBackup.error"), null, true); }
+  } finally { onlineBackupBusy = false; onlineBackupRefresh(); scheduleOnlineBackup(); }
+  if (action === "online-backup-toggle" && onlineBackupStatus().enabled) void syncOnlineBackup();
+}
+
+
 // Module : app-more
 // Menu Plus : réglages, thème et langue, création maison, contenus hors ligne, sauvegardes, import et installation.
 function currentTheme() {
@@ -56849,7 +57323,8 @@ function renderOffline() {
 }
 function renderStoragePersistence() {
   const status = localStore.persistence;
-  return `<div class="settings-row" data-storage-persistence="${status}"><div><strong>${uiText("storage.persistence.title")}</strong><p role="status">${uiText(`storage.persistence.${status}`)}</p><p>${uiText("storage.persistence.help")}</p></div>${!["granted", "unavailable"].includes(status) && !localStore.readOnly ? button(uiText(localStore.persistenceAttempt ? "storage.persistence.retry" : "Demander"), "persist-storage", localStore.persistenceRequest ? "disabled" : "", "small-btn") : ""}</div>`;
+  const mark = status === "granted" ? "✓" : ["denied", "not-granted"].includes(status) ? "✕" : "?";
+  return `<div class="settings-row" data-storage-persistence="${status}"><div><strong>${uiText("storage.persistence.title")}</strong><p role="status"><span aria-hidden="true">${mark}</span> ${uiText(`storage.persistence.${status}`)}</p><p>${uiText("storage.persistence.help")}</p></div>${!["granted", "unavailable"].includes(status) && !localStore.readOnly ? button(uiText(localStore.persistenceAttempt ? "storage.persistence.retry" : "Demander"), "persist-storage", localStore.persistenceRequest ? "disabled" : "", "small-btn") : ""}</div>`;
 }
 function renderSettings() {
   const c = activeCharacter(),
@@ -56857,7 +57332,7 @@ function renderSettings() {
       .filter((s) => !c || s.characterId === c.id)
       .slice(-12)
       .reverse();
-  if (ui.auditSettingsSection) return `<div class="audit-settings"><div class="page-head"><h1>${uiText(ui.auditSettingsSection === "backups" ? "Sauvegardes" : "audit.settings.more")}</h1></div>${button(uiText("audit.settings.back"), "audit-settings-open", 'data-value=""', "small-btn ghost audit-back")}<div class="settings-stack">${ui.auditSettingsSection === "backups" ? `<section class="panel"><h3>${uiText("Sauvegardes")}</h3><div class="settings-row"><div><strong>${uiText("Sur cet appareil")}</strong><p>${uiText("Les fiches sont enregistrées dans ce navigateur, sans synchronisation.")}</p></div><span class="pill">${uiText("{p4} fiche(s)", { p4: appData.characters.length })}</span></div><div class="settings-row"><div><strong>${uiText("Exporter toutes les fiches")}</strong><p>${appData.lastExport ? uiText("settings.lastExport", { p0: dateLabel(appData.lastExport) }) : uiText("Aucun export effectué sur cet appareil.")}</p></div>${button(uiText("{p0} Export JSON", { p0: icon("download", 16) }), "export-all", "", "small-btn green")}</div><div class="settings-row"><div><strong>${uiText("Importer un fichier JSON")}</strong><p>${uiText("Une fiche déjà présente peut être remplacée. Les sauvegardes de la version précédente sont converties.")}</p></div>${button(uiText("{p0} Importer", { p0: icon("upload", 16) }), "import", "", "small-btn")}</div><div class="settings-row"><div><strong>${uiText("Copier ou coller une sauvegarde")}</strong></div><div class="actions">${button(uiText("Copier"), "export-all", "", "small-btn")}${button(uiText("Coller"), "paste-import", "", "small-btn")}</div></div>${renderStoragePersistence()}${notice(uiText("Effacer les données du site, changer de navigateur ou de téléphone peut supprimer les fiches. Exporte-les régulièrement."), "warning")}<details class="settings-details"><summary>${uiText("Détails du stockage")}</summary><p class="small muted section-gap">${uiText("Stockage {p16}", { p16: localStore.mode === "indexeddb" ? "IndexedDB" : localStore.mode === "localstorage" ? "localStorage" : "temporaire" })}</p></details></section>` : `<section class="panel"><h3>${uiText("Composantes consommées")}</h3><div class="settings-row"><div><strong>${uiText("Suivi du stock et des PO")}</strong><p>${uiText("En désactivant ce suivi, gère les composantes à la table.")}</p></div>${button(componentTracking() ? uiText("Activé") : uiText("Désactivé"), "toggle-components", `aria-pressed="${componentTracking()}"`, "small-btn")}</div></section><section class="panel"><h3>${uiText("Munitions")}</h3><div class="settings-row"><div><strong>${uiText("Consommation unitaire")}</strong><p>${uiText("En désactivant ce suivi, gère les dépenses à la table.")}</p></div>${button(ammunitionTracking() ? uiText("Activé") : uiText("Désactivé"), "toggle-ammunition", `aria-pressed="${ammunitionTracking()}"`, "small-btn")}</div></section><section class="panel"><h3>${uiText("Installer Compagnon")}</h3><div class="settings-row"><div>${renderCompactHelp(uiText("Sur Android : menu du navigateur, Installer. Sur iPhone : Safari, Partager, Sur l’écran d’accueil."), uiText("Aide à l’installation"))}</div>${button(uiText("{p0} Installer", { p0: icon("phone", 16) }), "install", "", "small-btn")}</div><div class="settings-row"><div><strong>${uiText("Contenu hors ligne")}</strong><p>${uiText("Télécharge le catalogue complet et vérifie sa disponibilité avant ta séance.")}</p></div>${button(uiText("Préparer le contenu"), "navigate", 'data-route="offline"', "small-btn")}</div></section>${history.length ? `<section class="panel"><div class="panel-head"><h3>${uiText("Retour en arrière")}</h3></div>${renderCompactHelp(uiText("Historique limité à 30 versions et 12 Mio de photos. Les versions conservées sont complètes."))}${history.map((s) => `<div class="history-row"><div>${esc(uiStoredText(s.label))}<small>${dateLabel(s.date)} · ${esc(s.character.name)}</small>${s.operation?.description ? `<small>${esc(uiStoredText(s.operation.description))}</small>` : ""}${s.operation?.impactRows?.map((row) => `<small>${esc(uiText("history.impact", { label: uiStoredText(row.label), before: uiStoredText(row.before ?? ""), after: uiStoredText(row.after ?? "") }))}${row.source ? ` · ${esc(uiStoredText(row.source))}` : ""}</small>`).join("") || ""}</div>${s.operation ? s.operation.undone ? ("<small>" + uiText("Opération annulée") + "</small>") : button(uiText("Annuler l’opération"), "undo-session", `data-id="${esc(s.id)}"`, "small-btn ghost") : ""}${button(uiText("Restaurer la fiche"), "restore-snapshot", `data-id="${esc(s.id)}"`, "small-btn ghost")}</div>`).join("")}</section>` : ""}<details class="panel settings-details"><summary>${uiText("Calculs et limites")}</summary><p class="small muted section-gap">${uiText("Sous-classes, dons et multiclassage jusqu’au niveau 20.")}</p><p class="small muted section-gap">${uiText("Caractéristiques, maîtrises, expertise, langues et outils ; PV, CA (armures, défense sans armure, styles), initiative, vitesse ; attaques de chaque arme ; emplacements de sorts y compris multiclasse et pacte ; sorts connus, préparés et toujours préparés ; ressources de classe, de sous-classe, d’origine et de dons ; repos et dés de vie.")}</p></details><details class="panel settings-details"><summary>${uiText("Crédits")}</summary><p class="small muted section-gap">${uiText("Résumés de jeu. Consulte les références pour le texte complet.")}</p><p class="small muted section-gap">${uiText("Ce travail comprend du contenu du Document de Référence du Système 5.1 (« SRD 5.1 ») de Wizards of the Coast LLC, disponible à l’adresse ")}<a href="https://dnd.wizards.com/fr/resources/systems-reference-document" target="_blank" rel="noopener noreferrer">${uiText("Document de Référence du Système")}</a>${uiText(", sous licence ")}<a href="https://creativecommons.org/licenses/by/4.0/legalcode.fr" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International</a>.</p><p class="small muted">${uiText("Terminologie et textes de référence : SRD 5.1 français. Traductions et adaptations : Compagnon. La référence anglaise est consultable lorsqu’elle est disponible. Compagnon est une application indépendante. Version {p47}.", { p47: APP_VERSION })}</p><p class="small"><a href="${SRD_URL}" target="_blank" rel="noopener noreferrer">${uiText("Lire le SRD 5.1 français officiel ↗")}</a></p></details>${c ? `<section class="panel"><div class="settings-row"><div><strong>${uiText("Supprimer {p0}", { p0: esc(c.name) })}</strong><p>${uiText("Exporte d’abord sa fiche. Les autres personnages seront conservés.")}</p></div>${button(uiText("Supprimer"), "delete-character", "", "small-btn danger")}</div></section>` : ""}`}</div></div>`;
+  if (ui.auditSettingsSection) return `<div class="audit-settings"><div class="page-head"><h1>${uiText(ui.auditSettingsSection === "backups" ? "Sauvegardes" : "audit.settings.more")}</h1></div>${button(uiText("audit.settings.back"), "audit-settings-open", 'data-value=""', "small-btn ghost audit-back")}<div class="settings-stack">${ui.auditSettingsSection === "backups" ? `<section class="panel"><h3>${uiText("Sauvegardes")}</h3><div class="settings-row"><div><strong>${uiText("Sur cet appareil")}</strong><p>${uiText(onlineBackupAllowed() ? "onlineBackup.localSave" : "Les fiches sont enregistrées dans ce navigateur, sans synchronisation.")}</p></div><span class="pill">${uiText("{p4} fiche(s)", { p4: appData.characters.length })}</span></div><div class="settings-row"><div><strong>${uiText("Exporter toutes les fiches")}</strong><p>${appData.lastExport ? uiText("settings.lastExport", { p0: dateLabel(appData.lastExport) }) : uiText("Aucun export effectué sur cet appareil.")}</p></div>${button(uiText("{p0} Export JSON", { p0: icon("download", 16) }), "export-all", "", "small-btn green")}</div><div class="settings-row"><div><strong>${uiText("Importer un fichier JSON")}</strong><p>${uiText("Une fiche déjà présente peut être remplacée. Les sauvegardes de la version précédente sont converties.")}</p></div>${button(uiText("{p0} Importer", { p0: icon("upload", 16) }), "import", "", "small-btn")}</div>${IS_ARTIFACT ? `<div class="settings-row"><div><strong>${uiText("Copier ou coller une sauvegarde")}</strong></div><div class="actions">${button(uiText("Copier"), "export-all", "", "small-btn")}${button(uiText("Coller"), "paste-import", "", "small-btn")}</div></div>` : ""}${renderStoragePersistence()}${renderOnlineBackupSettings()}${notice(uiText("Effacer les données du site, changer de navigateur ou de téléphone peut supprimer les fiches. Exporte-les régulièrement."), "warning")}<details class="settings-details"><summary>${uiText("Détails du stockage")}</summary><p class="small muted section-gap">${uiText("Stockage {p16}", { p16: localStore.mode === "indexeddb" ? "IndexedDB" : localStore.mode === "localstorage" ? "localStorage" : "temporaire" })}</p></details></section>` : `<section class="panel"><h3>${uiText("Composantes consommées")}</h3><div class="settings-row"><div><strong>${uiText("Suivi du stock et des PO")}</strong><p>${uiText("En désactivant ce suivi, gère les composantes à la table.")}</p></div>${button(componentTracking() ? uiText("Activé") : uiText("Désactivé"), "toggle-components", `aria-pressed="${componentTracking()}"`, "small-btn")}</div></section><section class="panel"><h3>${uiText("Munitions")}</h3><div class="settings-row"><div><strong>${uiText("Consommation unitaire")}</strong><p>${uiText("En désactivant ce suivi, gère les dépenses à la table.")}</p></div>${button(ammunitionTracking() ? uiText("Activé") : uiText("Désactivé"), "toggle-ammunition", `aria-pressed="${ammunitionTracking()}"`, "small-btn")}</div></section><section class="panel"><h3>${uiText("Installer Compagnon")}</h3><div class="settings-row"><div>${renderCompactHelp(uiText("Sur Android : menu du navigateur, Installer. Sur iPhone : Safari, Partager, Sur l’écran d’accueil."), uiText("Aide à l’installation"))}</div>${button(uiText("{p0} Installer", { p0: icon("phone", 16) }), "install", "", "small-btn")}</div><div class="settings-row"><div><strong>${uiText("Contenu hors ligne")}</strong><p>${uiText("Télécharge le catalogue complet et vérifie sa disponibilité avant ta séance.")}</p></div>${button(uiText("Préparer le contenu"), "navigate", 'data-route="offline"', "small-btn")}</div></section>${history.length ? `<section class="panel"><div class="panel-head"><h3>${uiText("Retour en arrière")}</h3></div>${renderCompactHelp(uiText("Historique limité à 30 versions et 12 Mio de photos. Les versions conservées sont complètes."))}${history.map((s) => `<div class="history-row"><div>${esc(uiStoredText(s.label))}<small>${dateLabel(s.date)} · ${esc(s.character.name)}</small>${s.operation?.description ? `<small>${esc(uiStoredText(s.operation.description))}</small>` : ""}${s.operation?.impactRows?.map((row) => `<small>${esc(uiText("history.impact", { label: uiStoredText(row.label), before: uiStoredText(row.before ?? ""), after: uiStoredText(row.after ?? "") }))}${row.source ? ` · ${esc(uiStoredText(row.source))}` : ""}</small>`).join("") || ""}</div>${s.operation ? s.operation.undone ? ("<small>" + uiText("Opération annulée") + "</small>") : button(uiText("Annuler l’opération"), "undo-session", `data-id="${esc(s.id)}"`, "small-btn ghost") : ""}${button(uiText("Restaurer la fiche"), "restore-snapshot", `data-id="${esc(s.id)}"`, "small-btn ghost")}</div>`).join("")}</section>` : ""}<details class="panel settings-details"><summary>${uiText("Calculs et limites")}</summary><p class="small muted section-gap">${uiText("Sous-classes, dons et multiclassage jusqu’au niveau 20.")}</p><p class="small muted section-gap">${uiText("Caractéristiques, maîtrises, expertise, langues et outils ; PV, CA (armures, défense sans armure, styles), initiative, vitesse ; attaques de chaque arme ; emplacements de sorts y compris multiclasse et pacte ; sorts connus, préparés et toujours préparés ; ressources de classe, de sous-classe, d’origine et de dons ; repos et dés de vie.")}</p></details><details class="panel settings-details"><summary>${uiText("Crédits")}</summary><p class="small muted section-gap">${uiText("Résumés de jeu. Consulte les références pour le texte complet.")}</p><p class="small muted section-gap">${uiText("Ce travail comprend du contenu du Document de Référence du Système 5.1 (« SRD 5.1 ») de Wizards of the Coast LLC, disponible à l’adresse ")}<a href="https://dnd.wizards.com/fr/resources/systems-reference-document" target="_blank" rel="noopener noreferrer">${uiText("Document de Référence du Système")}</a>${uiText(", sous licence ")}<a href="https://creativecommons.org/licenses/by/4.0/legalcode.fr" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International</a>.</p><p class="small muted">${uiText("Terminologie et textes de référence : SRD 5.1 français. Traductions et adaptations : Compagnon. La référence anglaise est consultable lorsqu’elle est disponible. Compagnon est une application indépendante. Version {p47}.", { p47: APP_VERSION })}</p><p class="small"><a href="${SRD_URL}" target="_blank" rel="noopener noreferrer">${uiText("Lire le SRD 5.1 français officiel ↗")}</a></p></details>${c ? `<section class="panel"><div class="settings-row"><div><strong>${uiText("Supprimer {p0}", { p0: esc(c.name) })}</strong><p>${uiText("Exporte d’abord sa fiche. Les autres personnages seront conservés.")}</p></div>${button(uiText("Supprimer"), "delete-character", "", "small-btn danger")}</div></section>` : ""}`}</div></div>`;
   return `<div class="audit-settings"><div class="page-head"><h1>${uiText("Réglages")}</h1></div><div class="audit-settings-grid"><section class="audit-setting audit-language"><h2><label for="settings-language">${uiText("audit.settings.language")}</label></h2>${renderLanguageSwitch()}</section><section class="audit-setting"><h2>${uiText("Apparence")}</h2><div class="audit-setting-choices" role="group" aria-label="${esc(uiText("Apparence"))}">${[["light", uiText("Clair")], ["dark", uiText("Sombre")]].map(([value, label]) => `<button type="button" data-action="set-theme" data-value="${value}" aria-pressed="${currentTheme() === value}" class="${currentTheme() === value ? "active" : ""}">${label}</button>`).join("")}</div><button type="button" class="audit-theme-auto ${currentTheme() === "auto" ? "active" : ""}" data-action="set-theme" data-value="auto" aria-pressed="${currentTheme() === "auto"}">${uiText("audit.settings.themeAuto")}</button></section><section class="audit-setting" data-unit-settings><h2>${uiText("units.label")}</h2><div class="audit-setting-choices" role="group" aria-label="${esc(uiText("units.label"))}">${[["metric", "m · kg"], ["imperial", "ft · lb"]].map(([value, label]) => `<button type="button" data-action="set-units" data-value="${value}" aria-pressed="${unitSystem() === value}" class="${unitSystem() === value ? "active" : ""}">${label}</button>`).join("")}</div><details class="audit-units-help"><summary>${uiText("audit.settings.unitDetails")}</summary><p>${uiText("units.convention")}</p><p>${uiText("units.sourceText")}</p></details></section><section class="audit-setting audit-list-order" data-list-order-settings><h2>${uiText("listOrder.label")}</h2><div class="audit-setting-choices" role="group" aria-label="${esc(uiText("listOrder.label"))}">${[["core", uiText("listOrder.core")], ["alpha", uiText("listOrder.alpha")]].map(([value, label]) => `<button type="button" data-action="set-list-order" data-value="${value}" aria-pressed="${listOrder() === value}" class="${listOrder() === value ? "active" : ""}">${label}</button>`).join("")}</div><p class="small muted section-gap">${uiText("listOrder.help")}</p></section></div><div class="audit-menu-list">${auditMenuRow("", "download", uiText("Sauvegardes"), { action: "audit-settings-open", extra: 'data-value="backups"' })}${auditMenuRow("offline", "download", uiText("Contenu hors ligne"))}</div><div class="audit-settings-more">${button(uiText("audit.settings.more"), "audit-settings-open", 'data-value="more"', "ghost small-btn")}</div>${appVersionLine()}</div>`;
 }
 function traitCandidate() {
@@ -56926,11 +57401,12 @@ function importTarget(character, taken = new Set()) {
   return free.find((c) => c.id === character.id) || free.find((c) => c.name.trim().toLocaleLowerCase() === name) || null;
 }
 /** Vérifie les fiches puis ouvre la confirmation ; une fiche déjà présente propose d'office de la remplacer. */
-async function prepareImport(list) {
+async function prepareImport(list, { onlineBackup = false } = {}) {
+  ui.onlineBackupImport = onlineBackup;
   ui.imported = await checkImportedCharacters(list);
   const taken = new Set();
   ui.importTargets = ui.imported.map((character) => { const target = importTarget(character, taken); if (target) taken.add(target.id); return target?.id || null; });
-  ui.importChoices = ui.importTargets.map((id) => id ? "replace" : "copy");
+  ui.importChoices = ui.importTargets.map((id) => id && !onlineBackup ? "replace" : "copy");
   openModal("import");
 }
 /** Choix d'une fiche importée déjà présente : la remplacer ou garder les deux. La fiche de l'appareil plus récente est signalée. */
@@ -56938,7 +57414,7 @@ function importChoiceHtml(character, index) {
   const target = appData.characters.find((c) => c.id === ui.importTargets?.[index]);
   if (!target) return "";
   const choice = ui.importChoices[index], newer = target.updatedAt && character.updatedAt && target.updatedAt > character.updatedAt;
-  return `<div class="import-choice"><p class="small muted">${uiText("import.existing", { date: dateLabel(target.updatedAt) })}</p><div class="segmented" role="group" aria-label="${esc(character.name)}">${[["replace", uiText("import.replace")], ["copy", uiText("import.keepBoth")]].map(([value, label]) => `<button type="button" class="${choice === value ? "active" : ""}" aria-pressed="${choice === value}" data-action="import-choice" data-index="${index}" data-value="${value}">${label}</button>`).join("")}</div>${newer && choice === "replace" ? notice(uiText("import.newerHere"), "warning") : ""}</div>`;
+  return `<div class="import-choice"><p class="small muted">${uiText("import.existing", { date: dateLabel(target.updatedAt) })}</p><div class="segmented" role="group" aria-label="${esc(character.name)}">${[["replace", uiText("import.replace")], ["copy", uiText("import.keepBoth")]].map(([value, label]) => `<button type="button" class="${choice === value ? "active" : ""}" aria-pressed="${choice === value}" data-action="import-choice" data-index="${index}" data-value="${value}">${label}</button>`).join("")}</div>${ui.onlineBackupImport && choice === "replace" ? notice(uiText("onlineBackup.replaceWarning"), "warning") : ""}${newer && choice === "replace" ? notice(uiText("import.newerHere"), "warning") : ""}</div>`;
 }
 function requestAideddImport() {
   if (!AIDEDD_IMPORT_ENABLED) return;
@@ -57301,7 +57777,6 @@ async function performMore(action, el, c, data, d) {
     case "aidedd-confirm": {
       try {
         const character = confirmAideddPreview(ui.aidedd);
-        requestStoragePersistenceOnSave();
         await mutateApp((state) => { state.characters.push(character); state.activeId = character.id; }, { redraw: false });
         ui.aidedd = null; closeModal(); go("sheet");
       } catch (error) {
@@ -57320,7 +57795,6 @@ async function performMore(action, el, c, data, d) {
     case "confirm-import": {
       const list = clone(ui.imported), targets = list.map((_, index) => ui.importChoices?.[index] === "replace" ? ui.importTargets?.[index] : null);
       let replaced = 0;
-      if (list.length) requestStoragePersistenceOnSave();
       await mutateApp(
         (s) => {
           list.forEach((item, index) => {
@@ -63459,7 +63933,6 @@ window.exportDashboard = () => {
   return layout;
 };
 function saveDashboardLayout(layout) {
-  if (appData.characters.some((entry) => entry.id === layout.characterId)) requestStoragePersistenceOnSave();
   return mutateApp((next) => {
     const index = next.characters.findIndex((entry) => entry.id === layout.characterId), character = next.characters[index];
     if (!character) throw new Error(uiText("dashboard.missingCharacter"));
@@ -64369,7 +64842,7 @@ let renderRunning = false;
 let shownPage = null, shownModalHtml = null;
 // Les bandeaux d'avancement et les recherches du journal et des compétences avancent sur place, et les descriptions des sorts suivent
 // les morceaux du catalogue lus depuis le rendu : un changement demande un rendu complet.
-const shownPageKey = () => [appData, ui.route, ui.wizard, ui.levelFlow, uiLanguage(), ui.saving, ui.online, ui.update, ui.updateDownloading, ui.languageWarning, localStore.mode, localStore.readOnly, localStore.pendingState, localStore.persistence, !!localStore.persistenceRequest,
+const shownPageKey = () => [appData, ui.route, ui.wizard, ui.levelFlow, uiLanguage(), ui.saving, ui.online, ui.update, ui.updateDownloading, ui.languageWarning, localStore.mode, localStore.readOnly, localStore.pendingState, localStore.persistence, !!localStore.persistenceRequest, ui.onlineBackupVersion,
   contentBannerHtml(), updateProgressHtml(), ui.journalQuery, ui.sheetSkillQuery, contentLibrary.version, contentLibrary.index.length, [...contentLibrary.chunks.keys()].join("|")];
 function render() {
   renderRunning = true;
@@ -64607,6 +65080,7 @@ function modalShell(title, body, footer = "", wide = false, eyebrow = "", classN
 }
 
 function renderModal() {
+  if (ui.modal?.startsWith("online-backup-")) return renderOnlineBackupModals();
   if (ui.modal === "rule-table-history") return modalShell(uiText("Résultats de tables"), (activeCharacter()?.tableState.histories || []).filter((row) => row.kind === "rule-table").map((row) => `<section class="choice-spec">${ruleTableResultHtml(row)}${button(uiText("Ouvrir la table pour corriger"), "open-reference", referenceLinkAttributes({ referenceId: row.referenceId, revision: row.revision, sourceHash: row.sourceHash, sourceVersion: row.sourceVersion }), "small-btn")}</section>`).join("") || notice(uiText("Aucun résultat conservé pour ce personnage.")), button(uiText("Fermer"), "close-modal"));
   if (["infusions", "infusion-create"].includes(ui.modal)) return renderInfusionsModal(activeCharacter());
   if (ui.modal === "received-effect") return receivedEffectModal(activeCharacter());
@@ -64706,10 +65180,15 @@ function reportError(error) {
     null, true,
   );
 }
-function requestStoragePersistenceOnSave() {
+function requestStoragePersistenceOnStart() {
   if (localStore.persistenceAttempt || localStore.readOnly || ["granted", "unavailable"].includes(localStore.persistence)) return;
   void localStore.requestPersistence({ automatic: true }).then(() => { if (ui.route === "settings") render(); });
 }
+function retryStoragePersistenceOnGesture(event) {
+  if (!event.isTrusted || !localStore.persistenceGestureRequired) return;
+  void localStore.requestPersistence().then(() => { if (ui.route === "settings") render(); });
+}
+for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, retryStoragePersistenceOnGesture, { capture: true, passive: true });
 /**
  * Modifie l'état puis l'enregistre, chaque modification à son tour dans la file `saveQueue`.
  * Le mutateur reçoit une copie de premier niveau de `appData`, avec ses propres tableaux `characters` et `snapshots` : les fiches,
@@ -64740,6 +65219,7 @@ function mutateApp(mutator, { redraw = true, ahead = null } = {}) {
         ui.saving = true;
       }
       appData = await localStore.write(next, saved.revision);
+      noteOnlineBackupSaved();
     } catch (error) {
       if (error.message === "CONFLICT") {
         error.pendingState = localStore.pendingState;
@@ -64780,7 +65260,6 @@ async function saveCharacter(character, label = "Modification", mode = "settings
   }
   const transaction = original && mode === "settings" ? beginCharacterRepair(original, { revision: appData.revision }) : null;
   const result = validateImport(transaction ? finishCharacterRepair(transaction, candidate, { expectedRevision: appData.revision }) : candidate);
-  requestStoragePersistenceOnSave();
   try {
     await mutateApp(
     (next) => {
@@ -64858,6 +65337,7 @@ function openModal(type) {
   });
 }
 function closeModal() {
+  if (ui.modal?.startsWith("online-backup-")) clearOnlineBackupRecovery();
   if (ui.modal === "confirm" && ui.confirm?.action === "discard-repair-conflict") { ui.modal = "review"; renderWindow(); return; }
   if (ui.modal === "review" && ui.pending?.conflict) {
     askConfirm(uiText("Oublier ce brouillon ?"), uiText("La fiche enregistrée dans l’autre fenêtre sera conservée. Exporte ton brouillon avant de l’oublier si tu veux le récupérer."), "discard-repair-conflict", null, { label: uiText("Oublier le brouillon"), danger: true });
@@ -65058,6 +65538,8 @@ async function perform(action, el) {
     case "portrait-cancel-upload": case "portrait-save": case "dashboard-organize": case "damage": case "heal": case "gold": case "xp": case "hp-details":
     case "temporary-hp": case "quick-amount": case "apply-amount": case "print": case "print-select-all": case "confirm-print": case "ac-info":
       await performSheet(action, el, c, data, d); break;
+    case "online-backup-toggle": case "online-backup-code": case "online-backup-download-code": case "online-backup-restore": case "online-backup-fetch": case "online-backup-preview": case "online-backup-import":
+      await performOnlineBackup(action, el, c, data, d); break;
     case "export-pending": case "export-repair-draft": case "export-recovery": case "download-content": case "pause-content": case "accept-content": case "decline-content": case "update-content": case "decline-update": case "clear-content": case "check-content":
     case "set-units": case "set-list-order": case "set-language": case "audit-settings-open": case "audit-more-companions": case "audit-more-back": case "demo": case "new-trait":
     case "edit-trait": case "review-trait": case "toggle-trait": case "delete-trait": case "new-custom-spell": case "edit-custom-spell": case "review-custom-spell":
@@ -65706,6 +66188,8 @@ async function tidyJournalPhotos() {
       else startWizard();
     }
     render();
+    requestStoragePersistenceOnStart();
+    initOnlineBackup({ includeCustomPortrait: true });
     await setupServiceWorker();
     void ensureContent().then(startContentTexts);
     // De retour en ligne : les versions du serveur sont relues, et une partie téléchargée qui a changé est proposée au bandeau.
