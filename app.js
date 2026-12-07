@@ -6,7 +6,7 @@
 /** Constantes de règles D&D 5e (2014) : caractéristiques, compétences, classes de base, tables.
  * Données mécaniques et résumés originaux. Voir ATTRIBUTIONS.md pour les sources et licences.
  */
-const APP_VERSION = "2.0.0-candidate-20";
+const APP_VERSION = "2.0.0-candidate-21";
 const SCHEMA_VERSION = 2;
 const ABILITIES = {
   str: { name: "Force", short: "FOR", help: "Attaques de mêlée, Athlétisme, charge portée." },
@@ -5439,7 +5439,15 @@ const UI_FR = Object.freeze({
   "Aucune ration emportée disponible.": "Aucune ration emportée disponible.",
   "Un personnage mort ne peut pas consommer une ration pendant un repos.": "Un personnage mort ne peut pas consommer une ration pendant un repos.",
   "rest.slotLevel": "Emplacements de niveau {level}",
-  "rest.minimumHealing": "minimum {minimum}"
+  "rest.minimumHealing": "minimum {minimum}",
+  "storage.persistence.title": "Stockage persistant",
+  "storage.persistence.unknown": "État de la protection inconnu.",
+  "storage.persistence.unavailable": "Cette protection n’est pas disponible dans ce navigateur.",
+  "storage.persistence.not-granted": "La protection contre l’effacement automatique n’est pas accordée.",
+  "storage.persistence.denied": "Le navigateur n’a pas accordé la protection contre l’effacement automatique.",
+  "storage.persistence.granted": "La protection contre l’effacement automatique est accordée.",
+  "storage.persistence.help": "Le navigateur décide de cette protection. Effacer les données du site peut toujours supprimer les fiches : conserve des exports JSON.",
+  "storage.persistence.retry": "Réessayer"
 });
 
 
@@ -10516,7 +10524,15 @@ const UI_EN = Object.freeze({
   "Aucune ration emportée disponible.": "No carried ration available.",
   "Un personnage mort ne peut pas consommer une ration pendant un repos.": "A dead character cannot consume a ration during a rest.",
   "rest.slotLevel": "Level {level} spell slots",
-  "rest.minimumHealing": "minimum {minimum}"
+  "rest.minimumHealing": "minimum {minimum}",
+  "storage.persistence.title": "Persistent storage",
+  "storage.persistence.unknown": "Protection status unknown.",
+  "storage.persistence.unavailable": "This protection is unavailable in this browser.",
+  "storage.persistence.not-granted": "Protection against automatic eviction has not been granted.",
+  "storage.persistence.denied": "The browser did not grant protection against automatic eviction.",
+  "storage.persistence.granted": "Protection against automatic eviction has been granted.",
+  "storage.persistence.help": "The browser decides whether to grant this protection. Clearing site data can still delete your sheets: keep JSON exports.",
+  "storage.persistence.retry": "Try again"
 });
 
 
@@ -50659,6 +50675,7 @@ function previewSessionUndo(character, patches, { correction = false, laterState
 
 // Module : storage
 const STORAGE_KEY = "compagnon-srd51-v1";
+const STORAGE_PERSISTENCE_KEY = "persistence";
 const STORAGE_LOCK = `${STORAGE_KEY}-write`;
 // Photos du journal : une entrée par photo dans le magasin IndexedDB de l'état, à côté de la clé « state ».
 const STORAGE_PHOTO_PREFIX = "photo:";
@@ -50741,6 +50758,9 @@ class LocalStore {
     this.memory = emptyState();
     this.readOnly = false;
     this.pendingState = null;
+    this.persistence = "unknown";
+    this.persistenceAttempt = null;
+    this.persistenceRequest = null;
   }
   async open() {
     try {
@@ -50765,7 +50785,64 @@ class LocalStore {
         this.mode = "memory";
       }
     }
+    await this.readPersistence();
     return this.read();
+  }
+  /** Lecture seule au démarrage : persisted() décrit la protection actuelle, sans demander d’autorisation. */
+  async readPersistence() {
+    try {
+      if (this.mode === "indexeddb") {
+        this.persistenceAttempt = await new Promise((resolve, reject) => {
+          const request = this.db.transaction("app", "readonly").objectStore("app").get(STORAGE_PERSISTENCE_KEY);
+          request.onsuccess = () => resolve(request.result || null);
+          request.onerror = () => reject(request.error);
+        });
+      } else if (this.mode === "localstorage") {
+        this.persistenceAttempt = JSON.parse(localStorage.getItem(`${STORAGE_KEY}-persistence`) || "null");
+      }
+    } catch { /* Une métadonnée illisible ne bloque jamais les fiches. */ }
+    const storage = globalThis.navigator?.storage;
+    if (this.mode === "memory" || typeof storage?.persist !== "function") this.persistence = "unavailable";
+    else if (typeof storage.persisted === "function") {
+      try {
+        this.persistence = await storage.persisted() ? "granted" : this.persistenceAttempt?.result === "denied" ? "denied" : "not-granted";
+      } catch { this.persistence = "unknown"; }
+    }
+  }
+  /** Métadonnée propre à cet appareil, séparée des fiches et des exports JSON. */
+  rememberPersistenceAttempt(result) {
+    this.persistenceAttempt = { result };
+    // Le miroir synchrone évite qu’un autre onglet déjà ouvert redemande après un refus.
+    try { localStorage.setItem(`${STORAGE_KEY}-persistence`, JSON.stringify(this.persistenceAttempt)); } catch { /* IndexedDB reste utilisable. */ }
+    try {
+      if (this.mode === "indexeddb") {
+        const tx = this.db.transaction("app", "readwrite");
+        tx.objectStore("app").put(this.persistenceAttempt, STORAGE_PERSISTENCE_KEY);
+        tx.onerror = tx.onabort = () => {}; // Une erreur de permission n’est jamais une erreur de sauvegarde.
+      }
+    } catch { /* La sauvegarde des fiches reste indépendante. */ }
+  }
+  /** Appeler directement depuis un geste confirmé : aucun await ne précède persist(). */
+  requestPersistence({ automatic = false } = {}) {
+    if (this.persistenceRequest) return this.persistenceRequest;
+    if (automatic && !this.persistenceAttempt) {
+      try { this.persistenceAttempt = JSON.parse(localStorage.getItem(`${STORAGE_KEY}-persistence`) || "null"); } catch { /* Le marqueur IndexedDB chargé au démarrage suffit sinon. */ }
+    }
+    if (this.readOnly || this.persistence === "unavailable" || this.persistence === "granted" || (automatic && this.persistenceAttempt)) return Promise.resolve(this.persistence);
+    this.rememberPersistenceAttempt("requested");
+    let request;
+    try { request = globalThis.navigator.storage.persist(); }
+    catch { request = Promise.reject(new Error("Persistence unavailable")); }
+    this.persistenceRequest = Promise.resolve(request).then((granted) => {
+      this.persistence = granted ? "granted" : "denied";
+      this.rememberPersistenceAttempt(this.persistence);
+      return this.persistence;
+    }, () => {
+      this.persistence = "unknown";
+      this.rememberPersistenceAttempt("unknown");
+      return this.persistence;
+    }).finally(() => { this.persistenceRequest = null; });
+    return this.persistenceRequest;
   }
   async read() {
     let data;
@@ -56770,13 +56847,17 @@ function renderOffline() {
     <p class="small muted section-gap">${downloaded ? uiText("content.note") : uiText("Tes personnages sont stockés séparément. Installer la PWA ne télécharge pas automatiquement ce catalogue.")}</p>
     ${!busy && state.status !== "unavailable" ? `<div class="section-gap">${button(uiText("Nettoyer le contenu téléchargé"), "clear-content", contentStore.canClear ? "" : "disabled", "small-btn danger")}${!contentStore.canClear ? ("<p class=\"small muted section-gap\">" + uiText("Ce navigateur ne permet pas de protéger le nettoyage entre plusieurs fenêtres.") + "</p>") : ""}</div>` : ""}</section>`;
 }
+function renderStoragePersistence() {
+  const status = localStore.persistence;
+  return `<div class="settings-row" data-storage-persistence="${status}"><div><strong>${uiText("storage.persistence.title")}</strong><p role="status">${uiText(`storage.persistence.${status}`)}</p><p>${uiText("storage.persistence.help")}</p></div>${!["granted", "unavailable"].includes(status) && !localStore.readOnly ? button(uiText(localStore.persistenceAttempt ? "storage.persistence.retry" : "Demander"), "persist-storage", localStore.persistenceRequest ? "disabled" : "", "small-btn") : ""}</div>`;
+}
 function renderSettings() {
   const c = activeCharacter(),
     history = appData.snapshots
       .filter((s) => !c || s.characterId === c.id)
       .slice(-12)
       .reverse();
-  if (ui.auditSettingsSection) return `<div class="audit-settings"><div class="page-head"><h1>${uiText(ui.auditSettingsSection === "backups" ? "Sauvegardes" : "audit.settings.more")}</h1></div>${button(uiText("audit.settings.back"), "audit-settings-open", 'data-value=""', "small-btn ghost audit-back")}<div class="settings-stack">${ui.auditSettingsSection === "backups" ? `<section class="panel"><h3>${uiText("Sauvegardes")}</h3><div class="settings-row"><div><strong>${uiText("Sur cet appareil")}</strong><p>${uiText("Les fiches sont enregistrées dans ce navigateur, sans synchronisation.")}</p></div><span class="pill">${uiText("{p4} fiche(s)", { p4: appData.characters.length })}</span></div><div class="settings-row"><div><strong>${uiText("Exporter toutes les fiches")}</strong><p>${appData.lastExport ? uiText("settings.lastExport", { p0: dateLabel(appData.lastExport) }) : uiText("Aucun export effectué sur cet appareil.")}</p></div>${button(uiText("{p0} Export JSON", { p0: icon("download", 16) }), "export-all", "", "small-btn green")}</div><div class="settings-row"><div><strong>${uiText("Importer un fichier JSON")}</strong><p>${uiText("Une fiche déjà présente peut être remplacée. Les sauvegardes de la version précédente sont converties.")}</p></div>${button(uiText("{p0} Importer", { p0: icon("upload", 16) }), "import", "", "small-btn")}</div><div class="settings-row"><div><strong>${uiText("Copier ou coller une sauvegarde")}</strong></div><div class="actions">${button(uiText("Copier"), "export-all", "", "small-btn")}${button(uiText("Coller"), "paste-import", "", "small-btn")}</div></div>${notice(uiText("Effacer les données du site, changer de navigateur ou de téléphone peut supprimer les fiches. Exporte-les régulièrement."), "warning")}<details class="settings-details"><summary>${uiText("Détails du stockage")}</summary><p class="small muted section-gap">${uiText("Stockage {p16}", { p16: localStore.mode === "indexeddb" ? "IndexedDB" : localStore.mode === "localstorage" ? "localStorage" : "temporaire" })}</p><div class="settings-row"><div><strong>${uiText("Demander un stockage persistant")}</strong><p>${uiText("Le navigateur décide de l’accorder. Cela ne remplace pas une sauvegarde.")}</p></div>${button(uiText("Demander"), "persist-storage", "", "small-btn")}</div></details></section>` : `<section class="panel"><h3>${uiText("Composantes consommées")}</h3><div class="settings-row"><div><strong>${uiText("Suivi du stock et des PO")}</strong><p>${uiText("En désactivant ce suivi, gère les composantes à la table.")}</p></div>${button(componentTracking() ? uiText("Activé") : uiText("Désactivé"), "toggle-components", `aria-pressed="${componentTracking()}"`, "small-btn")}</div></section><section class="panel"><h3>${uiText("Munitions")}</h3><div class="settings-row"><div><strong>${uiText("Consommation unitaire")}</strong><p>${uiText("En désactivant ce suivi, gère les dépenses à la table.")}</p></div>${button(ammunitionTracking() ? uiText("Activé") : uiText("Désactivé"), "toggle-ammunition", `aria-pressed="${ammunitionTracking()}"`, "small-btn")}</div></section><section class="panel"><h3>${uiText("Installer Compagnon")}</h3><div class="settings-row"><div>${renderCompactHelp(uiText("Sur Android : menu du navigateur, Installer. Sur iPhone : Safari, Partager, Sur l’écran d’accueil."), uiText("Aide à l’installation"))}</div>${button(uiText("{p0} Installer", { p0: icon("phone", 16) }), "install", "", "small-btn")}</div><div class="settings-row"><div><strong>${uiText("Contenu hors ligne")}</strong><p>${uiText("Télécharge le catalogue complet et vérifie sa disponibilité avant ta séance.")}</p></div>${button(uiText("Préparer le contenu"), "navigate", 'data-route="offline"', "small-btn")}</div></section>${history.length ? `<section class="panel"><div class="panel-head"><h3>${uiText("Retour en arrière")}</h3></div>${renderCompactHelp(uiText("Historique limité à 30 versions et 12 Mio de photos. Les versions conservées sont complètes."))}${history.map((s) => `<div class="history-row"><div>${esc(uiStoredText(s.label))}<small>${dateLabel(s.date)} · ${esc(s.character.name)}</small>${s.operation?.description ? `<small>${esc(uiStoredText(s.operation.description))}</small>` : ""}${s.operation?.impactRows?.map((row) => `<small>${esc(uiText("history.impact", { label: uiStoredText(row.label), before: uiStoredText(row.before ?? ""), after: uiStoredText(row.after ?? "") }))}${row.source ? ` · ${esc(uiStoredText(row.source))}` : ""}</small>`).join("") || ""}</div>${s.operation ? s.operation.undone ? ("<small>" + uiText("Opération annulée") + "</small>") : button(uiText("Annuler l’opération"), "undo-session", `data-id="${esc(s.id)}"`, "small-btn ghost") : ""}${button(uiText("Restaurer la fiche"), "restore-snapshot", `data-id="${esc(s.id)}"`, "small-btn ghost")}</div>`).join("")}</section>` : ""}<details class="panel settings-details"><summary>${uiText("Calculs et limites")}</summary><p class="small muted section-gap">${uiText("Sous-classes, dons et multiclassage jusqu’au niveau 20.")}</p><p class="small muted section-gap">${uiText("Caractéristiques, maîtrises, expertise, langues et outils ; PV, CA (armures, défense sans armure, styles), initiative, vitesse ; attaques de chaque arme ; emplacements de sorts y compris multiclasse et pacte ; sorts connus, préparés et toujours préparés ; ressources de classe, de sous-classe, d’origine et de dons ; repos et dés de vie.")}</p></details><details class="panel settings-details"><summary>${uiText("Crédits")}</summary><p class="small muted section-gap">${uiText("Résumés de jeu. Consulte les références pour le texte complet.")}</p><p class="small muted section-gap">${uiText("Ce travail comprend du contenu du Document de Référence du Système 5.1 (« SRD 5.1 ») de Wizards of the Coast LLC, disponible à l’adresse ")}<a href="https://dnd.wizards.com/fr/resources/systems-reference-document" target="_blank" rel="noopener noreferrer">${uiText("Document de Référence du Système")}</a>${uiText(", sous licence ")}<a href="https://creativecommons.org/licenses/by/4.0/legalcode.fr" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International</a>.</p><p class="small muted">${uiText("Terminologie et textes de référence : SRD 5.1 français. Traductions et adaptations : Compagnon. La référence anglaise est consultable lorsqu’elle est disponible. Compagnon est une application indépendante. Version {p47}.", { p47: APP_VERSION })}</p><p class="small"><a href="${SRD_URL}" target="_blank" rel="noopener noreferrer">${uiText("Lire le SRD 5.1 français officiel ↗")}</a></p></details>${c ? `<section class="panel"><div class="settings-row"><div><strong>${uiText("Supprimer {p0}", { p0: esc(c.name) })}</strong><p>${uiText("Exporte d’abord sa fiche. Les autres personnages seront conservés.")}</p></div>${button(uiText("Supprimer"), "delete-character", "", "small-btn danger")}</div></section>` : ""}`}</div></div>`;
+  if (ui.auditSettingsSection) return `<div class="audit-settings"><div class="page-head"><h1>${uiText(ui.auditSettingsSection === "backups" ? "Sauvegardes" : "audit.settings.more")}</h1></div>${button(uiText("audit.settings.back"), "audit-settings-open", 'data-value=""', "small-btn ghost audit-back")}<div class="settings-stack">${ui.auditSettingsSection === "backups" ? `<section class="panel"><h3>${uiText("Sauvegardes")}</h3><div class="settings-row"><div><strong>${uiText("Sur cet appareil")}</strong><p>${uiText("Les fiches sont enregistrées dans ce navigateur, sans synchronisation.")}</p></div><span class="pill">${uiText("{p4} fiche(s)", { p4: appData.characters.length })}</span></div><div class="settings-row"><div><strong>${uiText("Exporter toutes les fiches")}</strong><p>${appData.lastExport ? uiText("settings.lastExport", { p0: dateLabel(appData.lastExport) }) : uiText("Aucun export effectué sur cet appareil.")}</p></div>${button(uiText("{p0} Export JSON", { p0: icon("download", 16) }), "export-all", "", "small-btn green")}</div><div class="settings-row"><div><strong>${uiText("Importer un fichier JSON")}</strong><p>${uiText("Une fiche déjà présente peut être remplacée. Les sauvegardes de la version précédente sont converties.")}</p></div>${button(uiText("{p0} Importer", { p0: icon("upload", 16) }), "import", "", "small-btn")}</div><div class="settings-row"><div><strong>${uiText("Copier ou coller une sauvegarde")}</strong></div><div class="actions">${button(uiText("Copier"), "export-all", "", "small-btn")}${button(uiText("Coller"), "paste-import", "", "small-btn")}</div></div>${renderStoragePersistence()}${notice(uiText("Effacer les données du site, changer de navigateur ou de téléphone peut supprimer les fiches. Exporte-les régulièrement."), "warning")}<details class="settings-details"><summary>${uiText("Détails du stockage")}</summary><p class="small muted section-gap">${uiText("Stockage {p16}", { p16: localStore.mode === "indexeddb" ? "IndexedDB" : localStore.mode === "localstorage" ? "localStorage" : "temporaire" })}</p></details></section>` : `<section class="panel"><h3>${uiText("Composantes consommées")}</h3><div class="settings-row"><div><strong>${uiText("Suivi du stock et des PO")}</strong><p>${uiText("En désactivant ce suivi, gère les composantes à la table.")}</p></div>${button(componentTracking() ? uiText("Activé") : uiText("Désactivé"), "toggle-components", `aria-pressed="${componentTracking()}"`, "small-btn")}</div></section><section class="panel"><h3>${uiText("Munitions")}</h3><div class="settings-row"><div><strong>${uiText("Consommation unitaire")}</strong><p>${uiText("En désactivant ce suivi, gère les dépenses à la table.")}</p></div>${button(ammunitionTracking() ? uiText("Activé") : uiText("Désactivé"), "toggle-ammunition", `aria-pressed="${ammunitionTracking()}"`, "small-btn")}</div></section><section class="panel"><h3>${uiText("Installer Compagnon")}</h3><div class="settings-row"><div>${renderCompactHelp(uiText("Sur Android : menu du navigateur, Installer. Sur iPhone : Safari, Partager, Sur l’écran d’accueil."), uiText("Aide à l’installation"))}</div>${button(uiText("{p0} Installer", { p0: icon("phone", 16) }), "install", "", "small-btn")}</div><div class="settings-row"><div><strong>${uiText("Contenu hors ligne")}</strong><p>${uiText("Télécharge le catalogue complet et vérifie sa disponibilité avant ta séance.")}</p></div>${button(uiText("Préparer le contenu"), "navigate", 'data-route="offline"', "small-btn")}</div></section>${history.length ? `<section class="panel"><div class="panel-head"><h3>${uiText("Retour en arrière")}</h3></div>${renderCompactHelp(uiText("Historique limité à 30 versions et 12 Mio de photos. Les versions conservées sont complètes."))}${history.map((s) => `<div class="history-row"><div>${esc(uiStoredText(s.label))}<small>${dateLabel(s.date)} · ${esc(s.character.name)}</small>${s.operation?.description ? `<small>${esc(uiStoredText(s.operation.description))}</small>` : ""}${s.operation?.impactRows?.map((row) => `<small>${esc(uiText("history.impact", { label: uiStoredText(row.label), before: uiStoredText(row.before ?? ""), after: uiStoredText(row.after ?? "") }))}${row.source ? ` · ${esc(uiStoredText(row.source))}` : ""}</small>`).join("") || ""}</div>${s.operation ? s.operation.undone ? ("<small>" + uiText("Opération annulée") + "</small>") : button(uiText("Annuler l’opération"), "undo-session", `data-id="${esc(s.id)}"`, "small-btn ghost") : ""}${button(uiText("Restaurer la fiche"), "restore-snapshot", `data-id="${esc(s.id)}"`, "small-btn ghost")}</div>`).join("")}</section>` : ""}<details class="panel settings-details"><summary>${uiText("Calculs et limites")}</summary><p class="small muted section-gap">${uiText("Sous-classes, dons et multiclassage jusqu’au niveau 20.")}</p><p class="small muted section-gap">${uiText("Caractéristiques, maîtrises, expertise, langues et outils ; PV, CA (armures, défense sans armure, styles), initiative, vitesse ; attaques de chaque arme ; emplacements de sorts y compris multiclasse et pacte ; sorts connus, préparés et toujours préparés ; ressources de classe, de sous-classe, d’origine et de dons ; repos et dés de vie.")}</p></details><details class="panel settings-details"><summary>${uiText("Crédits")}</summary><p class="small muted section-gap">${uiText("Résumés de jeu. Consulte les références pour le texte complet.")}</p><p class="small muted section-gap">${uiText("Ce travail comprend du contenu du Document de Référence du Système 5.1 (« SRD 5.1 ») de Wizards of the Coast LLC, disponible à l’adresse ")}<a href="https://dnd.wizards.com/fr/resources/systems-reference-document" target="_blank" rel="noopener noreferrer">${uiText("Document de Référence du Système")}</a>${uiText(", sous licence ")}<a href="https://creativecommons.org/licenses/by/4.0/legalcode.fr" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International</a>.</p><p class="small muted">${uiText("Terminologie et textes de référence : SRD 5.1 français. Traductions et adaptations : Compagnon. La référence anglaise est consultable lorsqu’elle est disponible. Compagnon est une application indépendante. Version {p47}.", { p47: APP_VERSION })}</p><p class="small"><a href="${SRD_URL}" target="_blank" rel="noopener noreferrer">${uiText("Lire le SRD 5.1 français officiel ↗")}</a></p></details>${c ? `<section class="panel"><div class="settings-row"><div><strong>${uiText("Supprimer {p0}", { p0: esc(c.name) })}</strong><p>${uiText("Exporte d’abord sa fiche. Les autres personnages seront conservés.")}</p></div>${button(uiText("Supprimer"), "delete-character", "", "small-btn danger")}</div></section>` : ""}`}</div></div>`;
   return `<div class="audit-settings"><div class="page-head"><h1>${uiText("Réglages")}</h1></div><div class="audit-settings-grid"><section class="audit-setting audit-language"><h2><label for="settings-language">${uiText("audit.settings.language")}</label></h2>${renderLanguageSwitch()}</section><section class="audit-setting"><h2>${uiText("Apparence")}</h2><div class="audit-setting-choices" role="group" aria-label="${esc(uiText("Apparence"))}">${[["light", uiText("Clair")], ["dark", uiText("Sombre")]].map(([value, label]) => `<button type="button" data-action="set-theme" data-value="${value}" aria-pressed="${currentTheme() === value}" class="${currentTheme() === value ? "active" : ""}">${label}</button>`).join("")}</div><button type="button" class="audit-theme-auto ${currentTheme() === "auto" ? "active" : ""}" data-action="set-theme" data-value="auto" aria-pressed="${currentTheme() === "auto"}">${uiText("audit.settings.themeAuto")}</button></section><section class="audit-setting" data-unit-settings><h2>${uiText("units.label")}</h2><div class="audit-setting-choices" role="group" aria-label="${esc(uiText("units.label"))}">${[["metric", "m · kg"], ["imperial", "ft · lb"]].map(([value, label]) => `<button type="button" data-action="set-units" data-value="${value}" aria-pressed="${unitSystem() === value}" class="${unitSystem() === value ? "active" : ""}">${label}</button>`).join("")}</div><details class="audit-units-help"><summary>${uiText("audit.settings.unitDetails")}</summary><p>${uiText("units.convention")}</p><p>${uiText("units.sourceText")}</p></details></section><section class="audit-setting audit-list-order" data-list-order-settings><h2>${uiText("listOrder.label")}</h2><div class="audit-setting-choices" role="group" aria-label="${esc(uiText("listOrder.label"))}">${[["core", uiText("listOrder.core")], ["alpha", uiText("listOrder.alpha")]].map(([value, label]) => `<button type="button" data-action="set-list-order" data-value="${value}" aria-pressed="${listOrder() === value}" class="${listOrder() === value ? "active" : ""}">${label}</button>`).join("")}</div><p class="small muted section-gap">${uiText("listOrder.help")}</p></section></div><div class="audit-menu-list">${auditMenuRow("", "download", uiText("Sauvegardes"), { action: "audit-settings-open", extra: 'data-value="backups"' })}${auditMenuRow("offline", "download", uiText("Contenu hors ligne"))}</div><div class="audit-settings-more">${button(uiText("audit.settings.more"), "audit-settings-open", 'data-value="more"', "ghost small-btn")}</div>${appVersionLine()}</div>`;
 }
 function traitCandidate() {
@@ -57067,6 +57148,7 @@ async function performMore(action, el, c, data, d) {
     }
     case "audit-settings-open":
       ui.auditSettingsSection = data.value;
+      if (data.value === "backups" && !localStore.persistenceRequest) void localStore.readPersistence().then(() => { if (ui.route === "settings" && ui.auditSettingsSection === "backups") render(); });
       render();
       document.getElementById("main-content")?.focus({ preventScroll: true });
       break;
@@ -57219,6 +57301,7 @@ async function performMore(action, el, c, data, d) {
     case "aidedd-confirm": {
       try {
         const character = confirmAideddPreview(ui.aidedd);
+        requestStoragePersistenceOnSave();
         await mutateApp((state) => { state.characters.push(character); state.activeId = character.id; }, { redraw: false });
         ui.aidedd = null; closeModal(); go("sheet");
       } catch (error) {
@@ -57237,6 +57320,7 @@ async function performMore(action, el, c, data, d) {
     case "confirm-import": {
       const list = clone(ui.imported), targets = list.map((_, index) => ui.importChoices?.[index] === "replace" ? ui.importTargets?.[index] : null);
       let replaced = 0;
+      if (list.length) requestStoragePersistenceOnSave();
       await mutateApp(
         (s) => {
           list.forEach((item, index) => {
@@ -57265,14 +57349,11 @@ async function performMore(action, el, c, data, d) {
       break;
     }
     case "persist-storage": {
-      if (navigator.storage?.persist) {
-        const granted = await navigator.storage.persist();
-        toast(
-          granted
-            ? uiText("Stockage persistant autorisé. Continue à faire des exports.")
-            : "Le navigateur n’a pas accordé la persistance. Tes fiches restent locales ; exporte-les régulièrement.",
-        );
-      } else toast(uiText("Ce navigateur ne propose pas cette option. Utilise les exports JSON."));
+      const request = localStore.requestPersistence();
+      render();
+      const status = await request;
+      toast(uiText(`storage.persistence.${status}`));
+      render();
       break;
     }
     case "install":
@@ -63378,6 +63459,7 @@ window.exportDashboard = () => {
   return layout;
 };
 function saveDashboardLayout(layout) {
+  if (appData.characters.some((entry) => entry.id === layout.characterId)) requestStoragePersistenceOnSave();
   return mutateApp((next) => {
     const index = next.characters.findIndex((entry) => entry.id === layout.characterId), character = next.characters[index];
     if (!character) throw new Error(uiText("dashboard.missingCharacter"));
@@ -64287,7 +64369,7 @@ let renderRunning = false;
 let shownPage = null, shownModalHtml = null;
 // Les bandeaux d'avancement et les recherches du journal et des compétences avancent sur place, et les descriptions des sorts suivent
 // les morceaux du catalogue lus depuis le rendu : un changement demande un rendu complet.
-const shownPageKey = () => [appData, ui.route, ui.wizard, ui.levelFlow, uiLanguage(), ui.saving, ui.online, ui.update, ui.updateDownloading, ui.languageWarning, localStore.mode, localStore.readOnly, localStore.pendingState,
+const shownPageKey = () => [appData, ui.route, ui.wizard, ui.levelFlow, uiLanguage(), ui.saving, ui.online, ui.update, ui.updateDownloading, ui.languageWarning, localStore.mode, localStore.readOnly, localStore.pendingState, localStore.persistence, !!localStore.persistenceRequest,
   contentBannerHtml(), updateProgressHtml(), ui.journalQuery, ui.sheetSkillQuery, contentLibrary.version, contentLibrary.index.length, [...contentLibrary.chunks.keys()].join("|")];
 function render() {
   renderRunning = true;
@@ -64624,6 +64706,10 @@ function reportError(error) {
     null, true,
   );
 }
+function requestStoragePersistenceOnSave() {
+  if (localStore.persistenceAttempt || localStore.readOnly || ["granted", "unavailable"].includes(localStore.persistence)) return;
+  void localStore.requestPersistence({ automatic: true }).then(() => { if (ui.route === "settings") render(); });
+}
 /**
  * Modifie l'état puis l'enregistre, chaque modification à son tour dans la file `saveQueue`.
  * Le mutateur reçoit une copie de premier niveau de `appData`, avec ses propres tableaux `characters` et `snapshots` : les fiches,
@@ -64694,6 +64780,7 @@ async function saveCharacter(character, label = "Modification", mode = "settings
   }
   const transaction = original && mode === "settings" ? beginCharacterRepair(original, { revision: appData.revision }) : null;
   const result = validateImport(transaction ? finishCharacterRepair(transaction, candidate, { expectedRevision: appData.revision }) : candidate);
+  requestStoragePersistenceOnSave();
   try {
     await mutateApp(
     (next) => {
