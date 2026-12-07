@@ -1409,6 +1409,22 @@ button.state-active::after{content:"";position:absolute;inset:-11px 0}
 .update-banner progress[data-update-progress]{width:min(220px,40vw);height:6px;accent-color:var(--warning)}
 .update-banner [data-update-percent]{font-variant-numeric:tabular-nums;min-width:3.5ch}
 
+/* Premier secours Cloud : volet du carnet, partagé par les deux palettes. */
+.modal-backdrop:has(>.online-backup-prompt){align-items:flex-end;padding:0;backdrop-filter:none}
+.modal.online-backup-prompt{position:relative;width:min(100%,520px);max-height:calc(100dvh - 32px);border:1px solid var(--line-strong);border-bottom:0;border-radius:16px 16px 0 0;padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 -16px 50px #0004}
+.online-backup-prompt .modal-head{align-items:flex-start;padding:26px 24px 0;border-bottom:0}
+.online-backup-prompt .modal-head>div{min-width:0}
+.online-backup-prompt .eyebrow{display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin-bottom:16px;border:1px solid var(--line-strong);border-radius:50%;background:var(--bg);color:var(--accent)}
+.online-backup-prompt .eyebrow svg{width:23px;height:23px;flex:none}
+.online-backup-prompt .modal-head h2{font:700 31px/1.1 var(--serif);letter-spacing:-.02em;overflow-wrap:anywhere}
+.online-backup-prompt .modal-head>.icon-btn{position:absolute;top:8px;right:8px;width:44px;height:44px;min-height:44px;padding:13px;border:0;background:transparent;color:var(--muted)}
+.online-backup-prompt .modal-body{padding:14px 24px 0;color:var(--muted);font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.online-backup-prompt .modal-body p{margin:0}
+.online-backup-prompt .modal-body p+p{margin-top:8px}
+.online-backup-prompt .modal-footer{flex-direction:column;align-items:stretch;gap:8px;padding:20px 24px 24px;border-top:0}
+.online-backup-prompt .modal-footer .btn{flex:none;min-height:42px;font-size:14px}
+.online-backup-prompt .modal-footer .btn.ghost{border-color:transparent;background:transparent;color:var(--muted);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+
 /* Parcours de création de personnage. */
 .creation-next .next-navigation { display: grid; gap: 8px; align-content: start; }
 .creation-next .next-navigation h2 { font-size: 19px; margin: 0 0 5px; }

@@ -6,4 +6,4 @@ Ce dépôt contient uniquement la distribution générée du site. Les sources e
 
 Les mises à jour sont publiées depuis le projet source avec `npm run deploy`. Ne modifie pas ces fichiers à la main.
 
-Build vérifié : `22697868d71fdd3ded7ffa301c2f3cba92a7d87a3878b6e97dec8ce6f3494831`. Empreinte de distribution : `5ad590739809d137a6e8ad32ae2ba2c300ec1f1b340e65fe1ef702e30880d3dc`. Recette : 2026-12-07T10:28:48.317Z.
+Build vérifié : `b6478624d4f2fb7e2fc934b70f00aebdbe1f4cf206ed2f0c6ff6664d2120b27b`. Empreinte de distribution : `124356b826a0bee49e5934de875f31050cf8f4b5c53dd9814a195f794125675d`. Recette : 2026-12-07T10:58:20.010Z.

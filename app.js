@@ -6,7 +6,7 @@
 /** Constantes de règles D&D 5e (2014) : caractéristiques, compétences, classes de base, tables.
  * Données mécaniques et résumés originaux. Voir ATTRIBUTIONS.md pour les sources et licences.
  */
-const APP_VERSION = "2.0.0-candidate-22";
+const APP_VERSION = "2.0.0-candidate-23";
 const SCHEMA_VERSION = 2;
 const ABILITIES = {
   str: { name: "Force", short: "FOR", help: "Attaques de mêlée, Athlétisme, charge portée." },
@@ -5458,7 +5458,11 @@ const UI_FR = Object.freeze({
   "onlineBackup.empty": "La première copie sera envoyée après l’enregistrement d’une fiche.",
   "onlineBackup.lastSaved": "Dernière copie vérifiée : {date}.",
   "onlineBackup.help": "Copie chiffrée des fiches et portraits personnels sur POC (poc.failover.pw), sans les photos du journal. Actualisation toutes les 10 minutes si les fiches changent et que l’application est visible. Conserve ton code de secours hors de ton téléphone, dans un endroit privé.",
-  "onlineBackup.firstSuccess": "Première copie en ligne vérifiée. Garde ton code de secours hors de ce navigateur pour pouvoir la récupérer.",
+  "onlineBackup.promptTitle": "Sauvegarde Cloud",
+  "onlineBackup.firstSuccess": "Ta sauvegarde en ligne est prête. Ce service est gratuit.",
+  "onlineBackup.promptHelp": "Garde ton code personnel hors de ce téléphone. Il te permettra de retrouver tes personnages si les données de l’app sont effacées.",
+  "onlineBackup.viewCode": "Voir mon code",
+  "onlineBackup.later": "Plus tard",
   "onlineBackup.code": "Code de secours",
   "onlineBackup.keepCode": "Conserve ce code hors de ce navigateur, dans un endroit privé. Il permet de déchiffrer et récupérer tes fiches. Sans ce code, une copie en ligne ne peut pas être récupérée.",
   "onlineBackup.downloadCode": "Télécharger le code",
@@ -10569,7 +10573,11 @@ const UI_EN = Object.freeze({
   "onlineBackup.empty": "The first backup will be sent after you save a character.",
   "onlineBackup.lastSaved": "Last verified backup: {date}.",
   "onlineBackup.help": "Encrypted backup of your sheets and custom portraits on POC (poc.failover.pw), without journal photos. Updates every 10 minutes when sheets change and the app is visible. Keep your recovery code outside your phone in a private place.",
-  "onlineBackup.firstSuccess": "First online backup verified. Keep your recovery code outside this browser so you can retrieve it.",
+  "onlineBackup.promptTitle": "Cloud backup",
+  "onlineBackup.firstSuccess": "Your online backup is ready. This service is free.",
+  "onlineBackup.promptHelp": "Keep your personal code somewhere other than this phone. It will let you recover your characters if the app’s data is erased.",
+  "onlineBackup.viewCode": "View my code",
+  "onlineBackup.later": "Later",
   "onlineBackup.code": "Recovery code",
   "onlineBackup.keepCode": "Keep this code outside this browser in a private place. It can decrypt and recover your sheets. Without it, an online backup cannot be recovered.",
   "onlineBackup.downloadCode": "Download code",
@@ -52462,6 +52470,7 @@ async function createCharacterReferenceArchive(character, library) {
 // Module : icons
 /** Petites icônes vectorielles dessinées pour l’interface. Aucun fichier de police. */
 const iconPaths={
+ key:'<circle cx="8" cy="9" r="4.25"/><path d="m11 12 8.5 8.5 2-2-2-2 1.5-1.5-2-2-1.5 1.5-3.5-3.5"/>',
  gem:'<path d="m12 2 9 6v8l-9 6-9-6V8Z"/><path d="m3 8 9 4 9-4M12 2v10m0 0v10M3 16l9-4 9 4"/>',
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/>',users:'<circle cx="9" cy="8" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/>',
  swords:'<path d="m4 3 4 1 12 14-3 3L4 7Zm16 0-4 1-4 5m-4 4-4 5 3 3 5-6M2 17l5 5m10 0 5-5"/>',
@@ -57030,12 +57039,35 @@ const ONLINE_BACKUP_UI_INTERVAL = 10 * 60 * 1000;
 let onlineBackupClient = null, onlineBackupTimer = null, onlineBackupBusy = false;
 let onlineBackupDirty = true, onlineBackupGeneration = 0, onlineBackupStarted = false;
 let onlineBackupError = false, onlineBackupUnavailable = false, onlineBackupRestore = null;
+let onlineBackupPromptPending = false, onlineBackupPromptShown = false, onlineBackupPromptFrame = null;
+function onlineBackupCodeNotified() {
+  if (onlineBackupPromptShown) return true;
+  try { return localStorage.getItem("compagnon-online-backup-code-notified") === "yes"; } catch { return false; }
+}
+function scheduleOnlineBackupPrompt() {
+  if (!onlineBackupPromptPending || onlineBackupPromptFrame !== null || document.hidden || !document.hasFocus() || ui.modal || ui.fatal) return;
+  const status = onlineBackupStatus();
+  if (!status.enabled || !status.savedAt) return;
+  onlineBackupPromptFrame = requestAnimationFrame(() => {
+    onlineBackupPromptFrame = null;
+    // Une sauvegarde peut finir derrière une fenêtre ou dans un onglet masqué : attendre une place libre.
+    if (!onlineBackupPromptPending || document.hidden || !document.hasFocus() || ui.modal || ui.fatal) return;
+    const currentStatus = onlineBackupStatus();
+    if (!currentStatus.enabled || !currentStatus.savedAt) return;
+    onlineBackupPromptPending = false;
+    if (onlineBackupCodeNotified()) return;
+    onlineBackupPromptShown = true;
+    try { localStorage.setItem("compagnon-online-backup-code-notified", "yes"); } catch {}
+    openModal("online-backup-ready");
+  });
+}
 function onlineBackupAllowed() {
   return !IS_ARTIFACT && location.protocol === "https:" && location.hostname === "mydndhero.github.io";
 }
 function onlineBackupRefresh() {
   ui.onlineBackupVersion = (ui.onlineBackupVersion || 0) + 1;
   if (ui.route === "settings" || ui.modal?.startsWith("online-backup-")) render();
+  scheduleOnlineBackupPrompt();
 }
 function onlineBackupStatus() {
   try { return onlineBackupClient?.status() || { enabled: false, savedAt: null, pending: false, available: false, nextAt: null }; }
@@ -57061,14 +57093,7 @@ async function syncOnlineBackup({ checkLocalChanges = false } = {}) {
     const result = await onlineBackupClient.sync();
     onlineBackupError = false;
     if (["saved", "unchanged", "empty"].includes(result.state) && generation === onlineBackupGeneration) onlineBackupDirty = false;
-    if (result.state === "saved") {
-      let notified = false;
-      try { notified = localStorage.getItem("compagnon-online-backup-code-notified") === "yes"; } catch {}
-      if (!notified) {
-        try { localStorage.setItem("compagnon-online-backup-code-notified", "yes"); } catch {}
-        toast(uiText("onlineBackup.firstSuccess"), { label: uiText("onlineBackup.code"), action: "online-backup-code" }, true);
-      }
-    }
+    if (result.state === "saved" && !onlineBackupCodeNotified()) onlineBackupPromptPending = true;
   } catch { onlineBackupError = true; }
   finally { onlineBackupBusy = false; onlineBackupRefresh(); scheduleOnlineBackup(); }
 }
@@ -57088,7 +57113,8 @@ function initOnlineBackup({ includeCustomPortrait = true } = {}) {
       if (state.recovery?.length) throw new Error("Une fiche locale doit être récupérée avant la sauvegarde en ligne.");
       return { ...state, characters: state.characters.map((character) => validateImport(character)) };
     }, includeCustomPortrait });
-    onlineBackupStatus();
+    const status = onlineBackupStatus();
+    if (status.enabled && status.savedAt && !onlineBackupCodeNotified()) onlineBackupPromptPending = true;
     onlineBackupStarted = appData.characters.length > 0;
     if (onlineBackupStarted) void syncOnlineBackup();
     else scheduleOnlineBackup();
@@ -57100,7 +57126,10 @@ function initOnlineBackup({ includeCustomPortrait = true } = {}) {
     scheduleOnlineBackup();
     onlineBackupRefresh();
   });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) void syncOnlineBackup(); });
+  window.addEventListener("focus", scheduleOnlineBackupPrompt);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) { scheduleOnlineBackupPrompt(); void syncOnlineBackup(); }
+  });
   onlineBackupRefresh();
 }
 function renderOnlineBackupSettings() {
@@ -57110,6 +57139,9 @@ function renderOnlineBackupSettings() {
   return `<div class="settings-row" data-online-backup><div><strong>${uiText("onlineBackup.title")}</strong><p role="status" data-online-backup-state="${state}">${state === "saved" ? uiText("onlineBackup.lastSaved", { date: dateLabel(status.savedAt) }) : uiText(`onlineBackup.${state}`)}</p>${status.savedAt && state !== "saved" ? `<p>${uiText("onlineBackup.lastSaved", { date: dateLabel(status.savedAt) })}</p>` : ""}<p>${uiText("onlineBackup.help")}</p></div>${button(uiText(status.enabled ? "Activé" : "Désactivé"), "online-backup-toggle", `aria-pressed="${status.enabled}" ${onlineBackupBusy || onlineBackupUnavailable ? "disabled" : ""}`, "small-btn")}</div><div class="actions section-gap">${status.available ? button(uiText("onlineBackup.code"), "online-backup-code", "", "small-btn") : ""}${button(uiText("onlineBackup.restore"), "online-backup-restore", onlineBackupBusy || !onlineBackupClient ? "disabled" : "", "small-btn")}</div>`;
 }
 function renderOnlineBackupModals() {
+  if (ui.modal === "online-backup-ready") {
+    return modalShell(uiText("onlineBackup.promptTitle"), `<p>${esc(uiText("onlineBackup.firstSuccess"))}</p><p>${esc(uiText("onlineBackup.promptHelp"))}</p>`, button(`${esc(uiText("onlineBackup.viewCode"))}${icon("arrow", 17)}`, "online-backup-code", "", "primary") + button(uiText("onlineBackup.later"), "close-modal", "", "ghost"), false, { icon: "key", text: "" }, "online-backup-prompt");
+  }
   if (ui.modal === "online-backup-code") {
     let code = "";
     try { code = onlineBackupClient.recoveryCode(); } catch { return modalShell(uiText("onlineBackup.code"), notice(uiText("onlineBackup.noCode"), "warning"), button(uiText("Fermer"), "close-modal")); }
@@ -65010,6 +65042,7 @@ function renderNow(full = true) {
   document.body.classList.toggle("modal-open", !!ui.modal);
   restoreView(view);
   if (sameModal && ui.modal === "damage") revealDamageOutcome();
+  scheduleOnlineBackupPrompt();
 }
 /** HTML de la page entière : coquille, bandeaux, page en cours ou assistant, barre du bas. */
 function pageShellHtml() {
